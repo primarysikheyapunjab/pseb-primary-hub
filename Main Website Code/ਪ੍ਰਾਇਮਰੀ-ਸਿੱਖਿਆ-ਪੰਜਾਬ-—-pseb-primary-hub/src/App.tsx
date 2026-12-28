@@ -7,7 +7,7 @@ import {
   type ConfirmationResult,
   type User,
 } from 'firebase/auth';
-import { Shield } from 'lucide-react';
+import { GraduationCap, Shield, Sparkles } from 'lucide-react';
 import { AdminAuthGate } from './components/AdminAuthGate';
 import { BottomNav } from './components/BottomNav';
 import { ClassesView } from './components/ClassesView';
@@ -579,7 +579,7 @@ export default function App() {
         visible={visibilityConfig.showTicker}
       />
 
-      <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 pb-24 lg:pt-6 lg:pb-12 scroll-mt-20">
+      <main className="flex-1 w-full max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-6 pb-24 lg:pt-8 lg:pb-16 scroll-mt-20">
         {activeTab === 'home' && (
           <HomeView
             lang={settings.lang}
@@ -714,109 +714,138 @@ export default function App() {
       </main>
 
       <footer
-        className="w-full border-t-2 border-slate-700/80 pt-12 pb-36 sm:pt-14 sm:pb-36 lg:pb-14 no-print"
+        className="w-full border-t pt-12 pb-28 sm:pt-14 lg:pb-12 no-print"
         style={{
-          background: 'linear-gradient(180deg, #0f172a 0%, #090e1a 100%)',
-          color: '#f8fafc',
+          backgroundColor: 'var(--surface)',
+          borderColor: 'var(--border)',
+          color: 'var(--text)',
         }}
       >
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center text-center">
-          <p className="text-xl sm:text-2xl font-extrabold tracking-tight leading-snug text-white">
-            ਪ੍ਰਾਇਮਰੀ ਸਿੱਖਿਆ ਪੰਜਾਬ
-          </p>
-          <p className="mt-3 text-sm sm:text-base font-bold leading-relaxed text-slate-100 max-w-2xl mx-auto">
-            ਤਿਆਰ ਕਰਤਾ: ਗੁਰਮਿੰਦਰ ਸਿੰਘ, ਸ.ਪ.ਸ ਜਵੱਦੀ, ਬਲਾਕ ਲੁਧਿਆਣਾ-1 (ਜ਼ਿਲ੍ਹਾ ਲੁਧਿਆਣਾ)
-          </p>
-          <p className="mt-2.5 text-xs sm:text-sm font-bold text-amber-200/95 max-w-xl mx-auto">
-            ਇਹ ਡਿਜੀਟਲ ਪਲੇਟਫਾਰਮ ਨਿਰਮਾਣ ਅਧੀਨ ਹੈ — ਤੁਹਾਡੇ ਸਹਿਯੋਗ ਲਈ ਧੰਨਵਾਦ।
-          </p>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-start justify-between gap-8 pb-8 border-b" style={{ borderColor: 'var(--border)' }}>
+            <div className="space-y-2.5 max-w-lg">
+              <div className="inline-flex items-center gap-2.5">
+                <span
+                  className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
+                  style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-contrast)' }}
+                >
+                  <GraduationCap className="w-4 h-4" aria-hidden="true" />
+                </span>
+                <p className="text-base sm:text-lg font-bold tracking-tight" style={{ color: 'var(--text)' }}>
+                  ਪ੍ਰਾਇਮਰੀ ਸਿੱਖਿਆ ਪੰਜਾਬ
+                </p>
+              </div>
+              <p className="text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                ਤਿਆਰ ਕਰਤਾ: ਗੁਰਮਿੰਦਰ ਸਿੰਘ, ਸ.ਪ.ਸ ਜਵੱਦੀ, ਬਲਾਕ ਲੁਧਿਆਣਾ-1 (ਜ਼ਿਲ੍ਹਾ ਲੁਧਿਆਣਾ)
+              </p>
+              <p className="text-xs font-medium" style={{ color: 'var(--text-subtle)' }}>
+                ਇਹ ਡਿਜੀਟਲ ਪਲੇਟਫਾਰਮ ਨਿਰਮਾਣ ਅਧੀਨ ਹੈ — ਤੁਹਾਡੇ ਸਹਿਯੋਗ ਲਈ ਧੰਨਵਾਦ।
+              </p>
+            </div>
 
-          <nav
-            aria-label="Footer quick links"
-            className="mt-6 pt-5 w-full border-t border-slate-700/80 flex flex-wrap items-center justify-center gap-x-3 sm:gap-x-4 gap-y-2.5 text-[14px] sm:text-[15px] font-bold"
-          >
-            {visibilityConfig.footerLinks.dashboard && (
-              <button
-                type="button"
-                onClick={() => handleNavigateTab('home')}
-                className="min-h-[38px] px-2 inline-flex items-center text-slate-100 hover:text-white transition-colors cursor-pointer"
-              >
-                ਡੈਸ਼ਬੋਰਡ
-              </button>
-            )}
+            <nav
+              aria-label="Footer quick links"
+              className="flex flex-wrap items-center gap-x-1 gap-y-1.5 text-[13px] font-medium"
+            >
+              {visibilityConfig.footerLinks.dashboard && (
+                <button
+                  type="button"
+                  onClick={() => handleNavigateTab('home')}
+                  className="min-h-[36px] px-3 rounded-lg inline-flex items-center cursor-pointer transition-colors hover:bg-[var(--surface-muted)]"
+                  style={{ color: 'var(--text-muted)' }}
+                >
+                  ਡੈਸ਼ਬੋਰਡ
+                </button>
+              )}
 
-            {(
-              [
-                { id: 'youtube' as const, flag: 'youtube' as const, label: 'YouTube' },
-                {
-                  id: 'whatsapp-channel' as const,
-                  flag: 'whatsappChannel' as const,
-                  label: 'WhatsApp ਚੈਨਲ',
-                },
-                { id: 'facebook' as const, flag: 'facebook' as const, label: 'Facebook' },
-              ] as const
-            )
-              .filter(({ flag }) => visibilityConfig.footerLinks[flag])
-              .map(({ id, label }) => {
-                const item = settings.socialLinks.find((s) => s.id === id);
-                const hasLiveUrl = Boolean(item && isValidHttpsUrl(item.url));
-                return hasLiveUrl && item ? (
-                  <a
-                    key={id}
-                    href={item.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="min-h-[38px] px-2 inline-flex items-center text-slate-100 hover:text-white transition-colors"
-                  >
-                    {label}
-                  </a>
-                ) : (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => item && handlePendingSocialClick(item)}
-                    className="min-h-[38px] px-2 inline-flex items-center text-slate-200 hover:text-white transition-colors cursor-pointer"
-                  >
-                    {label}
-                  </button>
-                );
-              })}
+              {(
+                [
+                  { id: 'youtube' as const, flag: 'youtube' as const, label: 'YouTube' },
+                  {
+                    id: 'whatsapp-channel' as const,
+                    flag: 'whatsappChannel' as const,
+                    label: 'WhatsApp ਚੈਨਲ',
+                  },
+                  { id: 'facebook' as const, flag: 'facebook' as const, label: 'Facebook' },
+                ] as const
+              )
+                .filter(({ flag }) => visibilityConfig.footerLinks[flag])
+                .map(({ id, label }) => {
+                  const item = settings.socialLinks.find((s) => s.id === id);
+                  const hasLiveUrl = Boolean(item && isValidHttpsUrl(item.url));
+                  return hasLiveUrl && item ? (
+                    <a
+                      key={id}
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="min-h-[36px] px-3 rounded-lg inline-flex items-center transition-colors hover:bg-[var(--surface-muted)]"
+                      style={{ color: 'var(--text-muted)' }}
+                    >
+                      {label}
+                    </a>
+                  ) : (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => item && handlePendingSocialClick(item)}
+                      className="min-h-[36px] px-3 rounded-lg inline-flex items-center cursor-pointer transition-colors hover:bg-[var(--surface-muted)]"
+                      style={{ color: 'var(--text-muted)' }}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
 
-            {visibilityConfig.footerLinks.feedback && (
-              <button
-                type="button"
-                onClick={() => setComingSoonKind('feedback')}
-                className="min-h-[38px] px-2 inline-flex items-center text-emerald-300 hover:text-emerald-200 transition-colors cursor-pointer"
-              >
-                ਫੀਡਬੈਕ
-              </button>
-            )}
+              {visibilityConfig.footerLinks.feedback && (
+                <button
+                  type="button"
+                  onClick={() => setComingSoonKind('feedback')}
+                  className="min-h-[36px] px-3 rounded-lg inline-flex items-center cursor-pointer transition-colors hover:bg-[var(--surface-muted)]"
+                  style={{ color: 'var(--success)' }}
+                >
+                  ਫੀਡਬੈਕ
+                </button>
+              )}
 
-            {visibilityConfig.footerLinks.admin && (
-              <button
-                type="button"
-                onClick={() => handleNavigateTab('admin')}
-                className="min-h-[38px] px-2.5 inline-flex items-center gap-1.5 rounded-lg text-amber-300 hover:text-amber-200 hover:bg-amber-400/10 font-extrabold transition-colors cursor-pointer"
-              >
-                <Shield className="w-4 h-4 shrink-0 text-amber-300" aria-hidden="true" />
-                <span>ਐਡਮਿਨ</span>
-              </button>
-            )}
-          </nav>
+              {visibilityConfig.footerLinks.admin && (
+                <button
+                  type="button"
+                  onClick={() => handleNavigateTab('admin')}
+                  className="min-h-[36px] px-3 rounded-lg inline-flex items-center gap-1.5 font-semibold cursor-pointer border transition-colors hover:bg-[var(--surface-muted)]"
+                  style={{
+                    color: 'var(--text)',
+                    borderColor: 'var(--border-strong)',
+                  }}
+                >
+                  <Shield className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>ਐਡਮਿਨ</span>
+                </button>
+              )}
+            </nav>
+          </div>
+
+          <div className="pt-5 flex flex-wrap items-center justify-between gap-2 text-xs" style={{ color: 'var(--text-subtle)' }}>
+            <span>© {new Date().getFullYear()} PSEB Primary Hub</span>
+            <span style={{ fontFamily: 'var(--font-mono)' }}>Classes 1–5 · PA / HI / EN</span>
+          </div>
         </div>
       </footer>
 
-      {/* Sleek Single Floating Pill for Master Ji AI — Never blocks BottomNav */}
+      {/* Refined Floating AI Trigger Pill */}
       {visibilityConfig.showChatbotBtn && (
         <button
           type="button"
           onClick={() => setComingSoonKind('chatbot')}
-          className="fixed bottom-[74px] lg:bottom-6 right-3 sm:right-6 z-30 min-h-[42px] px-4 rounded-full text-xs sm:text-[13px] font-extrabold text-white shadow-xl border-2 border-white/30 cursor-pointer hover:scale-[1.04] active:scale-95 transition-transform whitespace-nowrap no-print"
+          className="fixed bottom-[76px] lg:bottom-6 right-4 sm:right-6 z-30 h-[42px] px-4 rounded-full text-xs sm:text-[13px] font-semibold inline-flex items-center gap-2 shadow-lg border cursor-pointer transition-all duration-150 hover:-translate-y-0.5 active:scale-95 whitespace-nowrap no-print"
           style={{
-            background: 'linear-gradient(135deg, #2563eb 0%, #4f46e5 100%)',
+            backgroundColor: 'var(--accent)',
+            color: 'var(--accent-contrast)',
+            borderColor: 'rgba(255, 255, 255, 0.14)',
           }}
         >
-          🤖 ਮਾਸਟਰ ਜੀ AI
+          <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>ਮਾਸਟਰ ਜੀ AI</span>
         </button>
       )}
 
@@ -851,19 +880,19 @@ export default function App() {
         onOpenAdminSocial={handleOpenAdminSocial}
       />
 
-      {/* Friendly Punjabi Pending Social Link Popup Toast */}
+      {/* Refined Pending Social Link Toast */}
       {pendingToast && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-20 lg:bottom-6 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-50 theme-surface p-4 shadow-2xl view-enter flex flex-col gap-3"
+          className="fixed bottom-20 lg:bottom-6 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-50 rounded-2xl p-4 shadow-2xl view-enter flex flex-col gap-3 border"
           style={{
             backgroundColor: '#0f172a',
             color: '#f8fafc',
-            border: '1px solid rgba(253, 230, 138, 0.45)',
+            borderColor: 'rgba(255, 255, 255, 0.12)',
           }}
         >
-          <p className="text-sm font-semibold leading-relaxed text-amber-100">
+          <p className="text-sm font-medium leading-relaxed text-zinc-100">
             {pendingToast}
           </p>
           <div className="flex items-center justify-end gap-2">
@@ -873,14 +902,14 @@ export default function App() {
                 setPendingToast(null);
                 handleOpenAdminSocial();
               }}
-              className="min-h-[38px] px-3.5 rounded-xl bg-amber-300 text-slate-950 text-xs font-extrabold cursor-pointer hover:bg-amber-200"
+              className="h-[36px] px-3.5 rounded-lg bg-white text-zinc-950 text-xs font-semibold cursor-pointer hover:bg-zinc-200 transition-colors"
             >
               {t.home.editInAdmin}
             </button>
             <button
               type="button"
               onClick={() => setPendingToast(null)}
-              className="min-h-[38px] px-3 rounded-xl bg-white/10 text-white text-xs font-semibold cursor-pointer hover:bg-white/20"
+              className="h-[36px] px-3 rounded-lg bg-white/10 text-zinc-100 text-xs font-medium cursor-pointer hover:bg-white/20 transition-colors"
             >
               {t.common.close}
             </button>

@@ -50,15 +50,15 @@ export function SocialQrModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="social-qr-title"
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6 bg-black/55 backdrop-blur-sm"
+      className="modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6 bg-zinc-950/55 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="theme-surface w-full sm:max-w-sm rounded-b-none sm:rounded-[var(--radius-card)] p-5 sm:p-6 view-enter"
+        className="theme-surface w-full sm:max-w-sm rounded-b-none sm:rounded-[var(--radius-card)] p-5 sm:p-6 shadow-2xl view-enter"
         style={{ backgroundColor: 'var(--surface)' }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-3 pb-3 border-b border-[var(--border)]">
+        <div className="flex items-start justify-between gap-3 pb-3.5 border-b" style={{ borderColor: 'var(--border)' }}>
           <div>
             <h2 id="social-qr-title" className="text-base font-bold" style={{ color: 'var(--text)' }}>
               {item.label[lang]}
@@ -71,21 +71,21 @@ export function SocialQrModal({
             type="button"
             onClick={onClose}
             aria-label={t.common.close}
-            className="min-w-[44px] min-h-[44px] -mr-2 -mt-2 flex items-center justify-center cursor-pointer"
+            className="w-9 h-9 -mr-1.5 -mt-1.5 rounded-full flex items-center justify-center cursor-pointer transition-colors hover:bg-[var(--surface-muted)]"
             style={{ color: 'var(--text-subtle)' }}
           >
-            <X className="w-5 h-5" aria-hidden="true" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="py-5 flex flex-col items-center text-center gap-4">
+        <div className="py-6 flex flex-col items-center text-center gap-4">
           {hasValidUrl ? (
             <>
-              <div className="p-4 bg-white rounded-2xl border border-[#e2e8f0] shadow-sm">
-                <QRCodeSVG value={item.url} size={176} level="M" includeMargin={false} />
+              <div className="p-4 bg-white rounded-2xl border border-zinc-200 shadow-sm">
+                <QRCodeSVG value={item.url} size={172} level="M" includeMargin={false} />
               </div>
               <p
-                className="text-xs break-all px-2"
+                className="text-[11px] break-all px-2"
                 style={{ color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}
               >
                 {item.url}
@@ -93,16 +93,16 @@ export function SocialQrModal({
             </>
           ) : (
             <div
-              className="w-full p-4 rounded-2xl text-center space-y-2"
+              className="w-full p-4 rounded-xl text-center space-y-1.5 border"
               style={{
                 backgroundColor: 'var(--warning-soft)',
-                border: '1px solid var(--border)',
+                borderColor: 'var(--border)',
               }}
             >
-              <p className="text-xs font-extrabold uppercase tracking-wide" style={{ color: 'var(--warning)' }}>
+              <p className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--warning)' }}>
                 {t.home.pendingBadge}
               </p>
-              <p className="text-sm font-semibold leading-relaxed" style={{ color: 'var(--text)' }}>
+              <p className="text-sm font-medium leading-relaxed" style={{ color: 'var(--text)' }}>
                 {t.home.linkNotSet}
               </p>
             </div>
@@ -110,12 +110,12 @@ export function SocialQrModal({
         </div>
 
         {hasValidUrl ? (
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 gap-2">
             <a
               href={item.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="theme-btn-primary min-h-[46px] px-4 text-xs font-bold flex items-center justify-center gap-1.5"
+              className="theme-btn-primary h-[42px] px-4 text-xs font-semibold flex items-center justify-center gap-1.5"
             >
               <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{t.home.openLink}</span>
@@ -123,21 +123,21 @@ export function SocialQrModal({
             <button
               type="button"
               onClick={() => void handleCopy()}
-              className="theme-btn-secondary min-h-[46px] px-4 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+              className="theme-btn-secondary h-[42px] px-4 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
             >
               {copied ? <Check className="w-4 h-4 shrink-0" aria-hidden="true" /> : <Copy className="w-4 h-4 shrink-0" aria-hidden="true" />}
               <span>{copied ? t.common.copied : t.common.copyLink}</span>
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => {
                 onClose();
                 onOpenAdminSocial();
               }}
-              className="theme-btn-primary min-h-[46px] px-3 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+              className="theme-btn-primary h-[42px] px-3 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <Settings2 className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span className="truncate">{t.home.editInAdmin}</span>
@@ -145,7 +145,7 @@ export function SocialQrModal({
             <button
               type="button"
               onClick={onClose}
-              className="theme-btn-secondary min-h-[46px] px-4 text-xs font-bold flex items-center justify-center cursor-pointer"
+              className="theme-btn-secondary h-[42px] px-4 text-xs font-semibold flex items-center justify-center cursor-pointer"
             >
               {t.common.close}
             </button>

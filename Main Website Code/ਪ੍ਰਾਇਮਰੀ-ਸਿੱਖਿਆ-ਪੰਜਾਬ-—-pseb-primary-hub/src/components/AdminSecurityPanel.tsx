@@ -401,8 +401,7 @@ export function AdminSecurityPanel({
                     ? t.admin.security.emailInputPlaceholder
                     : t.admin.security.phoneInputPlaceholder
                 }
-                className="w-full min-h-[46px] px-3.5 text-sm theme-surface-muted outline-none focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
-                style={{ color: 'var(--text)' }}
+                className="ui-input w-full min-h-[44px] px-3.5 text-sm"
               />
             </div>
 
@@ -712,8 +711,7 @@ export function AdminSecurityPanel({
                   }}
                   placeholder={t.admin.security.newPasswordPlaceholder}
                   disabled={savingPassword}
-                  className="w-full min-h-[46px] pl-10 pr-12 text-sm theme-surface-muted outline-none focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
-                  style={{ color: 'var(--text)' }}
+                  className="ui-input w-full min-h-[44px] pl-10 pr-12 text-sm"
                 />
                 <button
                   type="button"
@@ -755,8 +753,7 @@ export function AdminSecurityPanel({
                 }}
                 placeholder={t.admin.security.confirmPasswordPlaceholder}
                 disabled={savingPassword}
-                className="w-full min-h-[46px] px-4 text-sm theme-surface-muted outline-none focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
-                style={{ color: 'var(--text)' }}
+                className="ui-input w-full min-h-[44px] px-4 text-sm"
               />
             </div>
 

@@ -1,4 +1,4 @@
-import { Palette } from 'lucide-react';
+import { GraduationCap, Palette } from 'lucide-react';
 import { DICT } from '../config/i18n';
 import { Lang, TabId } from '../types/app';
 
@@ -35,22 +35,38 @@ export function TopBar({
   ];
 
   return (
-    <header className="theme-header sticky top-0 z-40 h-[52px] lg:h-[60px] w-full shrink-0 no-print">
-      <div className="max-w-7xl mx-auto h-full px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-3 lg:gap-8">
-        {/* Zone 1: Single-line Brand Title */}
+    <header className="theme-header sticky top-0 z-40 h-[56px] lg:h-[64px] w-full shrink-0 no-print">
+      <div className="max-w-7xl mx-auto h-full px-3.5 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+        {/* Brand Mark */}
         <button
           type="button"
           onClick={() => onSelectTab('home')}
-          className="text-[15px] sm:text-base lg:text-[18px] font-extrabold tracking-tight whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white min-h-[44px] flex items-center drop-shadow-sm"
-          style={{ color: 'var(--header-text, #ffffff)' }}
+          className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 cursor-pointer min-h-[40px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-brand)] group"
+          style={{ color: 'var(--header-text)' }}
         >
-          {t.appShort}
+          <span
+            className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105"
+            style={{
+              backgroundColor: 'var(--header-active-bg)',
+              color: 'var(--header-active-text)',
+              boxShadow: '0 2px 6px rgba(15, 23, 42, 0.14)',
+            }}
+          >
+            <GraduationCap className="w-[18px] h-[18px]" strokeWidth={2.1} aria-hidden="true" />
+          </span>
+          <span className="text-[15px] sm:text-[16px] font-bold tracking-tight">
+            {t.appShort}
+          </span>
         </button>
 
-        {/* Zone 2: Desktop Single-Line Typography Navigation */}
+        {/* Centered Desktop Segmented Nav */}
         <nav
           aria-label="Primary navigation"
-          className="hidden lg:flex items-center gap-7"
+          className="hidden lg:flex items-center gap-0.5 p-1 rounded-full"
+          style={{
+            backgroundColor: 'var(--header-pill-bg)',
+            border: '1px solid var(--header-border)',
+          }}
         >
           {navItems.map((item) => {
             const active = activeTab === item.id;
@@ -60,35 +76,29 @@ export function TopBar({
                 type="button"
                 onClick={() => onSelectTab(item.id)}
                 aria-current={active ? 'page' : undefined}
-                className="relative py-2 text-sm whitespace-nowrap shrink-0 cursor-pointer transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                className="px-4 h-[34px] rounded-full text-[13px] whitespace-nowrap shrink-0 cursor-pointer transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-brand)]"
                 style={{
-                  color: active
-                    ? 'var(--header-text, #ffffff)'
-                    : 'var(--header-text-muted, rgba(255,255,255,0.82))',
-                  fontWeight: active ? 700 : 500,
+                  backgroundColor: active ? 'var(--header-active-bg)' : 'transparent',
+                  color: active ? 'var(--header-active-text)' : 'var(--header-text-muted)',
+                  fontWeight: active ? 600 : 500,
+                  boxShadow: active ? '0 1px 3px rgba(15, 23, 42, 0.14)' : 'none',
                 }}
               >
                 {item.label}
-                {active && (
-                  <span
-                    className="absolute left-0 right-0 bottom-0 h-[3px] rounded-full"
-                    style={{ backgroundColor: '#fde68a' }}
-                  />
-                )}
               </button>
             );
           })}
         </nav>
 
-        {/* Zone 3: Compact Language Toggle + Theme/Admin Trigger */}
+        {/* Right Controls: Language Switcher + Admin Theme Shortcut */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <div
             role="group"
             aria-label="Language switcher"
-            className="flex items-center p-0.5 rounded-xl shrink-0"
+            className="flex items-center p-0.5 rounded-full shrink-0"
             style={{
-              backgroundColor: 'rgba(255, 255, 255, 0.18)',
-              border: '1px solid rgba(255, 255, 255, 0.28)',
+              backgroundColor: 'var(--header-pill-bg)',
+              border: '1px solid var(--header-border)',
             }}
           >
             {LANG_OPTIONS.map((opt) => {
@@ -106,12 +116,12 @@ export function TopBar({
                   onClick={() => onSelectLang(opt.id)}
                   aria-label={opt.ariaLabel}
                   aria-pressed={active}
-                  className="min-w-[34px] sm:min-w-[38px] h-[32px] px-2 text-[12px] font-bold leading-none rounded-[9px] whitespace-nowrap shrink-0 cursor-pointer transition-colors flex items-center justify-center"
+                  className="min-w-[32px] sm:min-w-[36px] h-[28px] px-2 text-[11px] font-semibold leading-none rounded-full whitespace-nowrap shrink-0 cursor-pointer transition-all flex items-center justify-center"
                   style={{
                     fontFamily,
-                    backgroundColor: active ? '#ffffff' : 'transparent',
-                    color: active ? '#0f172a' : 'rgba(255, 255, 255, 0.92)',
-                    boxShadow: active ? '0 2px 6px rgba(15, 23, 42, 0.18)' : 'none',
+                    backgroundColor: active ? 'var(--surface)' : 'transparent',
+                    color: active ? 'var(--text)' : 'var(--header-text-muted)',
+                    boxShadow: active ? '0 1px 3px rgba(15, 23, 42, 0.12)' : 'none',
                   }}
                 >
                   {opt.label}
@@ -126,10 +136,14 @@ export function TopBar({
               onClick={onOpenThemes}
               aria-label={t.common.themeBtn}
               title={t.common.themeBtn}
-              className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl cursor-pointer transition-colors hover:bg-white/20 shrink-0"
-              style={{ color: '#ffffff' }}
+              className="w-9 h-9 flex items-center justify-center rounded-full cursor-pointer transition-colors shrink-0 border"
+              style={{
+                backgroundColor: 'var(--header-pill-bg)',
+                borderColor: 'var(--header-border)',
+                color: 'var(--header-text)',
+              }}
             >
-              <Palette className="w-[18px] h-[18px]" aria-hidden="true" />
+              <Palette className="w-4 h-4" aria-hidden="true" />
             </button>
           )}
         </div>

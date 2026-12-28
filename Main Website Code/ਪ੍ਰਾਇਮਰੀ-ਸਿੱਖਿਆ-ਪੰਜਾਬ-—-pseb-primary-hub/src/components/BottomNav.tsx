@@ -21,9 +21,9 @@ export function BottomNav({ activeTab, onSelectTab, lang }: BottomNavProps) {
   return (
     <nav
       aria-label="Mobile navigation"
-      className="lg:hidden theme-bottom-nav fixed bottom-0 left-0 right-0 z-40 h-[62px] no-print"
+      className="lg:hidden theme-bottom-nav fixed bottom-0 left-0 right-0 z-40 h-[64px] no-print"
     >
-      <div className="grid grid-cols-5 h-full max-w-xl mx-auto px-1">
+      <div className="grid grid-cols-5 h-full max-w-xl mx-auto px-1.5">
         {items.map(({ id, label, Icon }) => {
           const active = activeTab === id;
           return (
@@ -32,23 +32,20 @@ export function BottomNav({ activeTab, onSelectTab, lang }: BottomNavProps) {
               type="button"
               onClick={() => onSelectTab(id)}
               aria-current={active ? 'page' : undefined}
-              className="flex flex-col items-center justify-center gap-0.5 min-h-[48px] my-1 mx-0.5 rounded-2xl px-1 cursor-pointer transition-all active:scale-95 focus-visible:outline-2 focus-visible:outline-[var(--bottom-nav-active)]"
+              className="flex flex-col items-center justify-center gap-1 min-h-[48px] my-1.5 mx-0.5 rounded-xl px-1 cursor-pointer transition-all active:scale-95 focus-visible:outline-2 focus-visible:outline-[var(--accent-brand)]"
               style={{
-                color: active ? 'var(--bottom-nav-active, #60a5fa)' : 'var(--bottom-nav-text, #94a3b8)',
-                backgroundColor: active ? 'var(--bottom-nav-active-bg, rgba(59,130,246,0.22))' : 'transparent',
+                color: active ? 'var(--bottom-nav-active)' : 'var(--bottom-nav-text)',
+                backgroundColor: active ? 'var(--bottom-nav-active-bg)' : 'transparent',
               }}
             >
               <Icon
-                className="w-[20px] h-[20px] shrink-0"
-                strokeWidth={active ? 2.4 : 1.9}
+                className="w-[19px] h-[19px] shrink-0"
+                strokeWidth={active ? 2.2 : 1.75}
                 aria-hidden="true"
               />
               <span
-                className="text-[11px] leading-tight whitespace-nowrap truncate max-w-full"
-                style={{
-                  fontWeight: active ? 700 : 500,
-                  color: active ? '#ffffff' : 'var(--bottom-nav-text, #94a3b8)',
-                }}
+                className="text-[10.5px] leading-none whitespace-nowrap truncate max-w-full"
+                style={{ fontWeight: active ? 700 : 500 }}
               >
                 {label}
               </span>

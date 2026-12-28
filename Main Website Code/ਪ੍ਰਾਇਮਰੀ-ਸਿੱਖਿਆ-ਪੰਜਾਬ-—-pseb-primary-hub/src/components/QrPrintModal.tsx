@@ -44,21 +44,17 @@ export function QrPrintModal({ video, lang, onClose }: QrPrintModalProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="qr-modal-title"
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6 bg-black/50 backdrop-blur-sm"
+      className="modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6 bg-zinc-950/55 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="theme-surface w-full sm:max-w-md rounded-b-none sm:rounded-[var(--radius-card)] p-5 sm:p-6 max-h-[92svh] overflow-y-auto view-enter"
+        className="theme-surface w-full sm:max-w-md rounded-b-none sm:rounded-[var(--radius-card)] p-5 sm:p-6 max-h-[92svh] overflow-y-auto shadow-2xl view-enter"
         style={{ backgroundColor: 'var(--surface)' }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 pb-4 border-b border-[var(--border)]">
+        <div className="flex items-start justify-between gap-4 pb-4 border-b" style={{ borderColor: 'var(--border)' }}>
           <div>
-            <h2
-              id="qr-modal-title"
-              className="text-base font-bold leading-snug"
-              style={{ color: 'var(--text)' }}
-            >
+            <h2 id="qr-modal-title" className="text-base font-bold leading-snug" style={{ color: 'var(--text)' }}>
               {t.videos.qrModalTitle}
             </h2>
             <p className="text-xs mt-1" style={{ color: 'var(--text-subtle)' }}>
@@ -69,15 +65,15 @@ export function QrPrintModal({ video, lang, onClose }: QrPrintModalProps) {
             type="button"
             onClick={onClose}
             aria-label={t.common.close}
-            className="min-w-[44px] min-h-[44px] -mr-2 -mt-2 flex items-center justify-center theme-control cursor-pointer hover:bg-[var(--surface-hover)]"
+            className="w-9 h-9 -mr-1.5 -mt-1.5 rounded-full flex items-center justify-center cursor-pointer transition-colors hover:bg-[var(--surface-muted)]"
             style={{ color: 'var(--text-subtle)' }}
           >
-            <X className="w-5 h-5" aria-hidden="true" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="py-5 flex flex-col items-center text-center gap-4">
-          <div className="p-4 bg-white rounded-xl border border-[#e2e8f0]">
+        <div className="py-6 flex flex-col items-center text-center gap-4">
+          <div className="p-4 bg-white rounded-2xl border border-zinc-200 shadow-sm">
             <QRCodeSVG value={qrValue} size={172} level="M" includeMargin={false} />
           </div>
 
@@ -105,11 +101,11 @@ export function QrPrintModal({ video, lang, onClose }: QrPrintModalProps) {
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5 pt-2 no-print">
+        <div className="grid grid-cols-2 gap-2 pt-2 no-print">
           <button
             type="button"
             onClick={() => window.print()}
-            className="theme-btn-primary min-h-[44px] px-4 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+            className="theme-btn-primary h-[42px] px-4 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
           >
             <Printer className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span className="whitespace-nowrap">{t.common.printCard}</span>
@@ -118,7 +114,7 @@ export function QrPrintModal({ video, lang, onClose }: QrPrintModalProps) {
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="theme-btn-secondary min-h-[44px] px-4 text-xs font-semibold flex items-center justify-center gap-2"
+            className="theme-btn-secondary h-[42px] px-4 text-xs font-semibold flex items-center justify-center gap-2"
           >
             <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span className="whitespace-nowrap">{t.common.shareWhatsapp}</span>
@@ -126,23 +122,21 @@ export function QrPrintModal({ video, lang, onClose }: QrPrintModalProps) {
           <button
             type="button"
             onClick={handleCopy}
-            className="theme-btn-secondary min-h-[44px] px-4 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+            className="theme-btn-secondary h-[42px] px-4 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
           >
             {copied ? (
               <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
             ) : (
               <Copy className="w-4 h-4 shrink-0" aria-hidden="true" />
             )}
-            <span className="whitespace-nowrap">
-              {copied ? t.common.copied : t.common.copyLink}
-            </span>
+            <span className="whitespace-nowrap">{copied ? t.common.copied : t.common.copyLink}</span>
           </button>
           {video.youtubeUrl ? (
             <a
               href={video.youtubeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="theme-btn-secondary min-h-[44px] px-4 text-xs font-semibold flex items-center justify-center gap-2"
+              className="theme-btn-secondary h-[42px] px-4 text-xs font-semibold flex items-center justify-center gap-2"
             >
               <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span className="whitespace-nowrap">{t.common.watchYoutube}</span>
@@ -151,7 +145,7 @@ export function QrPrintModal({ video, lang, onClose }: QrPrintModalProps) {
             <button
               type="button"
               onClick={onClose}
-              className="theme-btn-secondary min-h-[44px] px-4 text-xs font-semibold flex items-center justify-center cursor-pointer"
+              className="theme-btn-secondary h-[42px] px-4 text-xs font-semibold flex items-center justify-center cursor-pointer"
             >
               {t.common.close}
             </button>

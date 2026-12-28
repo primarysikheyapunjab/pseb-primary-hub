@@ -209,8 +209,7 @@ export function AdminLessonsEditor({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="ਪਾਠ ਦਾ ਨਾਮ, ਲੇਖਕ ਜਾਂ ਪੰਨਾ ਨੰ. ਖੋਜੋ..."
-            className="w-full min-h-[40px] pl-9 pr-3 text-xs sm:text-sm theme-surface-muted outline-none focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
-            style={{ color: 'var(--text)' }}
+            className="ui-input w-full min-h-[40px] pl-9 pr-3 text-xs sm:text-sm"
           />
         </div>
 
@@ -223,8 +222,7 @@ export function AdminLessonsEditor({
                 e.target.value === 'all' ? 'all' : (Number(e.target.value) as ClassNumber)
               )
             }
-            className="w-full min-h-[40px] pl-3 pr-9 text-xs sm:text-sm font-bold theme-surface-muted theme-control appearance-none cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
-            style={{ color: 'var(--text)' }}
+            className="ui-input w-full min-h-[40px] pl-3 pr-9 text-xs sm:text-sm font-semibold appearance-none cursor-pointer"
           >
             <option value="all">ਜਮਾਤ ਚੁਣੋ (ਸਭ)</option>
             {([1, 2, 3, 4, 5] as ClassNumber[]).map((cls) => (
@@ -316,8 +314,7 @@ export function AdminLessonsEditor({
                           onChange={(e) => handleFieldChange(row, key, 'pageNo', e.target.value)}
                           placeholder="1–6"
                           aria-label={`${row.lessonTitle} Page_No`}
-                          className="w-full min-h-[36px] px-2.5 text-xs tabular-nums theme-surface-muted outline-none focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
-                          style={{ color: 'var(--text)' }}
+                          className="ui-input w-full min-h-[36px] px-2.5 text-xs tabular-nums"
                         />
                       </td>
                       <td className="py-2.5 px-3">
@@ -327,8 +324,7 @@ export function AdminLessonsEditor({
                           onChange={(e) => handleFieldChange(row, key, 'author', e.target.value)}
                           placeholder="ਲੇਖਕ ਦਾ ਨਾਮ"
                           aria-label={`${row.lessonTitle} Author`}
-                          className="w-full min-h-[36px] px-2.5 text-xs theme-surface-muted outline-none focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
-                          style={{ color: 'var(--text)' }}
+                          className="ui-input w-full min-h-[36px] px-2.5 text-xs"
                         />
                       </td>
                       <td className="py-2.5 px-3 text-right whitespace-nowrap">

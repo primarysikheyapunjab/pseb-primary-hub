@@ -192,13 +192,14 @@ export function AdminAuthGate({
       <section className="theme-surface p-6 sm:p-8 space-y-6">
         <div className="text-center space-y-3">
           <div
-            className="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center shadow-lg"
+            className="w-14 h-14 mx-auto rounded-2xl flex items-center justify-center border shadow-sm"
             style={{
-              background: 'linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%)',
-              color: '#fde68a',
+              backgroundColor: 'var(--surface-muted)',
+              borderColor: 'var(--border)',
+              color: 'var(--text)',
             }}
           >
-            <ShieldCheck className="w-8 h-8" aria-hidden="true" />
+            <ShieldCheck className="w-7 h-7" aria-hidden="true" />
           </div>
 
           <div className="space-y-1.5">
@@ -323,8 +324,7 @@ export function AdminAuthGate({
                   }}
                   placeholder={t.admin.auth.emailPlaceholder}
                   disabled={busy}
-                  className="w-full min-h-[48px] pl-10 pr-4 text-sm font-medium theme-surface-muted outline-none focus-visible:outline-2 focus-visible:outline-[var(--accent)] disabled:opacity-60"
-                  style={{ color: 'var(--text)' }}
+                  className="ui-input w-full min-h-[46px] pl-10 pr-4 text-sm font-medium disabled:opacity-60"
                 />
               </div>
             </div>
@@ -368,8 +368,7 @@ export function AdminAuthGate({
                   }}
                   placeholder={t.admin.auth.passwordPlaceholder}
                   disabled={busy}
-                  className="w-full min-h-[48px] pl-10 pr-12 text-sm font-medium theme-surface-muted outline-none focus-visible:outline-2 focus-visible:outline-[var(--accent)] disabled:opacity-60"
-                  style={{ color: 'var(--text)' }}
+                  className="ui-input w-full min-h-[46px] pl-10 pr-12 text-sm font-medium disabled:opacity-60"
                 />
                 <button
                   type="button"

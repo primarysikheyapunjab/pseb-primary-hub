@@ -306,7 +306,7 @@ export function ClassroomView({
       <nav
         role="tablist"
         aria-label="ਕਲਾਸਰੂਮ ਮੋਡ ਟੈਬ"
-        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2"
+        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 p-1.5 theme-surface"
       >
         {CLASSROOM_TABS.map((tab) => {
           const active = activeTab === tab.id;
@@ -318,10 +318,14 @@ export function ClassroomView({
               role="tab"
               aria-selected={active}
               onClick={() => setActiveTab(tab.id)}
-              className={`min-h-[44px] px-3 py-2 rounded-2xl text-xs sm:text-[13px] font-extrabold flex items-center justify-center gap-1.5 cursor-pointer transition-all whitespace-nowrap border-2 ${
-                active ? 'text-white border-transparent shadow-md' : 'theme-surface border-[var(--border)]'
+              className={`min-h-[40px] px-3 py-1.5 rounded-[10px] text-xs sm:text-[13px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-all whitespace-nowrap ${
+                active ? 'text-white shadow-sm' : 'hover:bg-[var(--surface-muted)]'
               }`}
-              style={active ? { backgroundColor: tab.activeBg } : undefined}
+              style={
+                active
+                  ? { backgroundColor: tab.activeBg }
+                  : { color: 'var(--text-muted)' }
+              }
             >
               <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span className="truncate">{tab.label}</span>
@@ -438,10 +442,10 @@ export function ClassroomView({
                         category: 'syllabus',
                       })
                     }
-                    className="p-4 rounded-2xl text-left flex flex-col justify-between gap-3 cursor-pointer hover:-translate-y-0.5 transition-all shadow-sm border-2"
+                    className="theme-surface theme-surface-interactive p-4 text-left flex flex-col justify-between gap-4 cursor-pointer"
                     style={{
-                      backgroundColor: 'var(--surface-muted)',
-                      borderColor: bg,
+                      backgroundColor: 'var(--surface)',
+                      borderColor: 'var(--border)',
                     }}
                   >
                     <div className="space-y-1.5">
@@ -514,11 +518,7 @@ export function ClassroomView({
                 return (
                   <article
                     key={act.fileId}
-                    className="p-4 sm:p-5 rounded-2xl flex flex-col justify-between gap-3 border-2"
-                    style={{
-                      backgroundColor: 'var(--surface-muted)',
-                      borderColor: '#6ee7b7',
-                    }}
+                    className="theme-surface theme-surface-interactive p-4 sm:p-5 flex flex-col justify-between gap-4"
                   >
                     <div className="space-y-1.5">
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white">

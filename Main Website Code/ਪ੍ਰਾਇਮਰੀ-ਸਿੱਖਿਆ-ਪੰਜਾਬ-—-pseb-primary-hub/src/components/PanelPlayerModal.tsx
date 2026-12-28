@@ -175,14 +175,14 @@ export function PanelPlayerModal({
       )}
 
       {/* Slim Top Control Bar — Zero Technical Jargon */}
-      <header className="shrink-0 h-[50px] px-3 sm:px-4 bg-slate-900/95 border-b border-slate-700/80 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0 flex-1">
+      <header className="shrink-0 h-[52px] px-3 sm:px-4 bg-zinc-950/95 border-b border-white/10 backdrop-blur-md flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
           {panel.badgeLabel && (
-            <span className="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-600 text-white">
+            <span className="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/10 text-zinc-100 border border-white/15">
               {panel.badgeLabel}
             </span>
           )}
-          <h2 className="text-xs sm:text-sm font-extrabold text-white truncate">
+          <h2 className="text-xs sm:text-sm font-semibold text-white truncate">
             {panel.title}
           </h2>
         </div>
@@ -192,7 +192,7 @@ export function PanelPlayerModal({
             type="button"
             onClick={toggleFullscreen}
             aria-label={isFullscreen ? 'ਫੁੱਲ ਸਕ੍ਰੀਨ ਬੰਦ ਕਰੋ' : 'ਫੁੱਲ ਸਕ੍ਰੀਨ'}
-            className="min-h-[34px] px-2.5 sm:px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            className="min-h-[34px] px-3 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-zinc-100 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors"
           >
             {isFullscreen ? (
               <Minimize2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -206,7 +206,7 @@ export function PanelPlayerModal({
             type="button"
             onClick={onClose}
             aria-label="ਬੰਦ ਕਰੋ"
-            className="min-h-[34px] px-3 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+            className="min-h-[34px] px-3 rounded-lg bg-white text-zinc-950 hover:bg-zinc-200 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap transition-colors"
           >
             <X className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>ਬੰਦ ਕਰੋ</span>

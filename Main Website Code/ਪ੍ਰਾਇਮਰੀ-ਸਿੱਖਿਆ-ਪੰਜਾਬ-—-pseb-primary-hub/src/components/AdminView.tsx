@@ -481,7 +481,7 @@ export function AdminView({
       <div
         role="tablist"
         aria-label={t.admin.title}
-        className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"
+        className="flex items-center gap-1 p-1.5 theme-surface overflow-x-auto no-scrollbar"
       >
         {subTabs.map(({ id, label, Icon }) => {
           const active = subTab === id;
@@ -492,11 +492,12 @@ export function AdminView({
               role="tab"
               aria-selected={active}
               onClick={() => setSubTab(id)}
-              className={`min-h-[44px] px-4 text-xs sm:text-sm font-semibold theme-control flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer ${
-                active ? 'theme-btn-primary' : 'theme-btn-secondary'
+              className={`min-h-[38px] px-3.5 text-xs sm:text-[13px] font-semibold rounded-[9px] flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer transition-all ${
+                active ? 'theme-btn-primary' : 'hover:bg-[var(--surface-muted)]'
               }`}
+              style={active ? undefined : { color: 'var(--text-muted)' }}
             >
-              <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>{label}</span>
             </button>
           );
@@ -1288,10 +1289,10 @@ export function AdminView({
                 return (
                   <label
                     key={key}
-                    className="flex items-center gap-3 p-3.5 rounded-xl border-2 cursor-pointer select-none transition-colors"
+                    className="flex items-center gap-3 p-3.5 rounded-xl border cursor-pointer select-none transition-colors"
                     style={{
                       backgroundColor: checked ? 'var(--accent-soft)' : 'var(--surface-muted)',
-                      borderColor: checked ? 'var(--accent)' : 'var(--border)',
+                      borderColor: checked ? 'var(--accent-brand, var(--accent))' : 'var(--border)',
                     }}
                   >
                     <input
