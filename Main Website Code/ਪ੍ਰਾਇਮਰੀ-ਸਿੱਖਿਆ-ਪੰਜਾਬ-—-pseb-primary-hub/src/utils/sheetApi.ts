@@ -15,7 +15,11 @@ import {
   SAMPLE_RAW_VIDEOS,
   SAMPLE_REMINDERS,
 } from '../data/sampleFallback';
-import { mergePublicLiveVideos } from './youtubeFeed';
+import {
+  YOUTUBE_RSS_URL,
+  mergePublicLiveVideos,
+  parseRss2JsonPayload,
+} from './youtubeFeed';
 
 export const APP_MATCH_FILTER = 'ਨਵਾਂ ਪ੍ਰਾਇਮਰੀ ਸਿੱਖਿਆ ਪੰਜਾਬ';
 
@@ -614,22 +618,56 @@ export async function fetchYouTubeLatest(force = false): Promise<{
       method: 'GET',
       signal: controller.signal,
     });
+    if (res.ok) {
+      const json = (await res.json()) as {
+        ok?: boolean;
+        source?: 'youtube-rss' | 'rss2json' | 'empty';
+        videos?: VideoItem[];
+      };
+      if (Array.isArray(json?.videos) && json.videos.length > 0) {
+        return {
+          videos: json.videos,
+          source: json?.source || 'youtube-rss',
+        };
+      }
+    }
+  } catch {
+    // Fall through to public rss2json fallback (for static hosting like GitHub Pages)
+  } finally {
+    window.clearTimeout(timer);
+  }
+
+  const fbController = new AbortController();
+  const fbTimer = window.setTimeout(() => fbController.abort(), 9000);
+  try {
+    const bridgeUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(YOUTUBE_RSS_URL)}`;
+    const res = await fetch(bridgeUrl, {
+      method: 'GET',
+      signal: fbController.signal,
+    });
     if (!res.ok) {
       return { videos: [], source: 'empty' };
     }
     const json = (await res.json()) as {
-      ok?: boolean;
-      source?: 'youtube-rss' | 'rss2json' | 'empty';
-      videos?: VideoItem[];
+      status?: string;
+      items?: Array<{
+        title?: string;
+        pubDate?: string;
+        link?: string;
+        guid?: string;
+        thumbnail?: string;
+        description?: string;
+      }>;
     };
+    const videos = parseRss2JsonPayload(json);
     return {
-      videos: Array.isArray(json?.videos) ? json.videos : [],
-      source: json?.source || 'empty',
+      videos,
+      source: videos.length > 0 ? 'rss2json' : 'empty',
     };
   } catch {
     return { videos: [], source: 'empty' };
   } finally {
-    window.clearTimeout(timer);
+    window.clearTimeout(fbTimer);
   }
 }
 
