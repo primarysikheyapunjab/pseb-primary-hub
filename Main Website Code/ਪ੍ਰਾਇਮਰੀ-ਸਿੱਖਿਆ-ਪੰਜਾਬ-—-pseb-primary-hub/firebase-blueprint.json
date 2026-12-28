@@ -1,0 +1,123 @@
+{
+  "entities": {
+    "VisibilityConfig": {
+      "title": "VisibilityConfig",
+      "description": "Global LIVE / HIDDEN visibility settings and login-method toggles controlled by approved admins and super-admins.",
+      "type": "object",
+      "properties": {
+        "videosMode": {
+          "type": "string",
+          "enum": ["LIVE", "HIDDEN"],
+          "description": "Controls whether the public Videos Hub and Home YouTube strip are visible."
+        },
+        "classroomToolsMode": {
+          "type": "string",
+          "enum": ["LIVE", "HIDDEN"],
+          "description": "Controls whether ready HTML classroom templates are publicly visible."
+        },
+        "socialLinksMode": {
+          "type": "string",
+          "enum": ["LIVE", "HIDDEN"],
+          "description": "Controls whether the Social & QR Hub is publicly visible on Home."
+        },
+        "hiddenVideoIds": {
+          "type": "array",
+          "description": "List of YouTube video IDs hidden from public visitors (max 100 entries)."
+        },
+        "hiddenSocialIds": {
+          "type": "array",
+          "description": "List of social platform IDs hidden from public visitors (max 10 entries)."
+        },
+        "hiddenToolIds": {
+          "type": "array",
+          "description": "List of classroom tool lesson IDs hidden from public visitors (max 20 entries)."
+        },
+        "showGoogleSignIn": {
+          "type": "boolean",
+          "description": "Controls whether Google Sign-In is visible on the Admin login card (Super-Admin only)."
+        },
+        "showEmailSignIn": {
+          "type": "boolean",
+          "description": "Controls whether Email/Password Sign-In is visible on the Admin login card (Super-Admin only)."
+        },
+        "showPhoneSignIn": {
+          "type": "boolean",
+          "description": "Controls whether Phone OTP Sign-In is visible on the Admin login card (Super-Admin only)."
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the approved admin who last saved visibility settings."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last visibility update."
+        }
+      },
+      "required": [
+        "videosMode",
+        "classroomToolsMode",
+        "socialLinksMode",
+        "hiddenVideoIds",
+        "hiddenSocialIds",
+        "hiddenToolIds",
+        "showGoogleSignIn",
+        "showEmailSignIn",
+        "showPhoneSignIn",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "AdminAccessEntry": {
+      "title": "AdminAccessEntry",
+      "description": "Approved, pending, or blocked admin email or +91 phone entry managed exclusively by Core Super-Admins.",
+      "type": "object",
+      "properties": {
+        "identifier": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Normalized email address or E.164 phone number (+91...)."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["email", "phone"],
+          "description": "Type of identifier."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["super_admin", "admin"],
+          "description": "Admin role level."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["APPROVED", "PENDING", "BLOCKED"],
+          "description": "Approval status checked before granting Admin access."
+        },
+        "addedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the Super-Admin who created or updated this record."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when this entry was created."
+        }
+      },
+      "required": ["identifier", "type", "role", "status", "addedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/site_config/{configId}": {
+      "schema": { "$ref": "#/entities/VisibilityConfig" },
+      "description": "Single global visibility and login-method document at /site_config/visibility."
+    },
+    "/admin_access_list/{entryId}": {
+      "schema": { "$ref": "#/entities/AdminAccessEntry" },
+      "description": "Admin approval & team management registry managed exclusively by Core Super-Admins."
+    }
+  }
+}

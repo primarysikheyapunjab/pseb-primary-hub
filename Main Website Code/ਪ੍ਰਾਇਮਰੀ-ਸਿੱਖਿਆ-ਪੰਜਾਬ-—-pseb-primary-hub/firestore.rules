@@ -1,0 +1,287 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function emailDocId(email) {
+      return 'email_' + email.lower().replace('[^a-z0-9]', '_');
+    }
+
+    function phoneDocId(phone) {
+      return 'phone_' + phone.replace('[^0-9]', '');
+    }
+
+    function isCoreSuperAdminEmail(email) {
+      return email is string
+        && email.lower() in [
+          'gurminderjassal@gmail.com',
+          'gps7b.ldh2@gmail.com'
+        ];
+    }
+
+    function isCoreSuperAdminEntry(entryId) {
+      return entryId in [
+        'email_gurminderjassal_gmail_com',
+        'email_gps7b_ldh2_gmail_com'
+      ];
+    }
+
+    function hasTrustedEmail() {
+      return isSignedIn()
+        && request.auth.token.email is string
+        && (
+          request.auth.token.email_verified == true
+          || (
+            'firebase' in request.auth.token
+            && request.auth.token.firebase is map
+            && 'identities' in request.auth.token.firebase
+            && request.auth.token.firebase.identities is map
+            && 'google.com' in request.auth.token.firebase.identities
+            && request.auth.token.firebase.identities['google.com'] is list
+            && request.auth.token.firebase.identities['google.com'].size() > 0
+          )
+        );
+    }
+
+    function isSuperAdmin() {
+      return hasTrustedEmail()
+        && isCoreSuperAdminEmail(request.auth.token.email);
+    }
+
+    function isOwnAccessDoc(entryId) {
+      return isSignedIn()
+        && (
+          (hasTrustedEmail()
+            && entryId == emailDocId(request.auth.token.email))
+          || (request.auth.token.phone_number is string
+            && entryId == phoneDocId(request.auth.token.phone_number))
+        );
+    }
+
+    function isApprovedEmailAdmin() {
+      return hasTrustedEmail()
+        && exists(/databases/$(database)/documents/admin_access_list/$(emailDocId(request.auth.token.email)))
+        && get(/databases/$(database)/documents/admin_access_list/$(emailDocId(request.auth.token.email))).data.status == 'APPROVED';
+    }
+
+    function isApprovedPhoneAdmin() {
+      return isSignedIn()
+        && request.auth.token.phone_number is string
+        && exists(/databases/$(database)/documents/admin_access_list/$(phoneDocId(request.auth.token.phone_number)))
+        && get(/databases/$(database)/documents/admin_access_list/$(phoneDocId(request.auth.token.phone_number))).data.status == 'APPROVED';
+    }
+
+    function isAdmin() {
+      return isSuperAdmin() || isApprovedEmailAdmin() || isApprovedPhoneAdmin();
+    }
+
+    function isValidMode(mode) {
+      return mode is string && mode in ['LIVE', 'HIDDEN'];
+    }
+
+    function isBoundedStringList(arr, maxLen) {
+      return arr is list
+        && arr.size() <= maxLen
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 128));
+    }
+
+    function isValidFooterLinks(m) {
+      return m is map
+        && m.keys().hasOnly(['dashboard', 'youtube', 'whatsappChannel', 'facebook', 'feedback', 'admin'])
+        && (!('dashboard' in m) || m.dashboard is bool)
+        && (!('youtube' in m) || m.youtube is bool)
+        && (!('whatsappChannel' in m) || m.whatsappChannel is bool)
+        && (!('facebook' in m) || m.facebook is bool)
+        && (!('feedback' in m) || m.feedback is bool)
+        && (!('admin' in m) || m.admin is bool);
+    }
+
+    function isValidVisibilityConfig(data) {
+      return data.keys().hasAll([
+          'videosMode',
+          'classroomToolsMode',
+          'socialLinksMode',
+          'hiddenVideoIds',
+          'hiddenSocialIds',
+          'hiddenToolIds',
+          'showGoogleSignIn',
+          'showEmailSignIn',
+          'showPhoneSignIn',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'videosMode',
+          'classroomToolsMode',
+          'socialLinksMode',
+          'hiddenVideoIds',
+          'hiddenSocialIds',
+          'hiddenToolIds',
+          'showGoogleSignIn',
+          'showEmailSignIn',
+          'showPhoneSignIn',
+          'showHeroImage',
+          'heroTitle',
+          'showTicker',
+          'tickerText',
+          'showChatbotBtn',
+          'showFeedbackBtn',
+          'footerLinks',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && isValidMode(data.videosMode)
+        && isValidMode(data.classroomToolsMode)
+        && isValidMode(data.socialLinksMode)
+        && isBoundedStringList(data.hiddenVideoIds, 100)
+        && isBoundedStringList(data.hiddenSocialIds, 10)
+        && isBoundedStringList(data.hiddenToolIds, 20)
+        && data.showGoogleSignIn is bool
+        && data.showEmailSignIn is bool
+        && data.showPhoneSignIn is bool
+        && (data.showGoogleSignIn == true || data.showEmailSignIn == true || data.showPhoneSignIn == true)
+        && (!('showHeroImage' in data) || data.showHeroImage is bool)
+        && (!('heroTitle' in data) || (data.heroTitle is string && data.heroTitle.size() <= 140))
+        && (!('showTicker' in data) || data.showTicker is bool)
+        && (!('tickerText' in data) || (data.tickerText is string && data.tickerText.size() <= 400))
+        && (!('showChatbotBtn' in data) || data.showChatbotBtn is bool)
+        && (!('showFeedbackBtn' in data) || data.showFeedbackBtn is bool)
+        && (!('footerLinks' in data) || isValidFooterLinks(data.footerLinks))
+        && data.updatedBy is string
+        && data.updatedBy.size() <= 128
+        && data.updatedBy.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.updatedBy == request.auth.uid
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidAdminAccessEntry(entryId, data) {
+      return data.keys().hasAll([
+          'identifier',
+          'type',
+          'role',
+          'status',
+          'addedBy',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'identifier',
+          'type',
+          'role',
+          'status',
+          'addedBy',
+          'createdAt'
+        ])
+        && data.identifier is string
+        && data.identifier.size() >= 5
+        && data.identifier.size() <= 128
+        && data.type is string
+        && data.type in ['email', 'phone']
+        && data.role is string
+        && data.role in ['super_admin', 'admin']
+        && data.status is string
+        && data.status in ['APPROVED', 'PENDING', 'BLOCKED']
+        && data.addedBy is string
+        && data.addedBy.size() <= 128
+        && data.addedBy.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.addedBy == request.auth.uid
+        && data.createdAt is timestamp
+        && ((data.type == 'email'
+            && data.identifier.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+            && entryId == emailDocId(data.identifier))
+          || (data.type == 'phone'
+            && data.identifier.matches('^\\+91[0-9]{10}$')
+            && entryId == phoneDocId(data.identifier)));
+    }
+
+    // Single public non-PII visibility & login-button settings document
+    match /site_config/{configId} {
+      allow get: if isValidId(configId) && configId == 'visibility';
+      allow list: if false;
+
+      allow create: if isValidId(configId)
+        && configId == 'visibility'
+        && isValidVisibilityConfig(incoming())
+        && isSuperAdmin();
+
+      allow update: if isValidId(configId)
+        && configId == 'visibility'
+        && isValidVisibilityConfig(incoming())
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'videosMode',
+          'classroomToolsMode',
+          'socialLinksMode',
+          'hiddenVideoIds',
+          'hiddenSocialIds',
+          'hiddenToolIds',
+          'showGoogleSignIn',
+          'showEmailSignIn',
+          'showPhoneSignIn',
+          'showHeroImage',
+          'heroTitle',
+          'showTicker',
+          'tickerText',
+          'showChatbotBtn',
+          'showFeedbackBtn',
+          'footerLinks',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && (isSuperAdmin() || (
+          incoming().showGoogleSignIn == existing().showGoogleSignIn
+          && incoming().showEmailSignIn == existing().showEmailSignIn
+          && incoming().showPhoneSignIn == existing().showPhoneSignIn
+        ));
+
+      allow delete: if false;
+    }
+
+    // Admin approval & team registry — managed ONLY by Core Super-Admins
+    match /admin_access_list/{entryId} {
+      allow get: if isValidId(entryId) && (isSuperAdmin() || isOwnAccessDoc(entryId));
+      allow list: if isSuperAdmin();
+
+      allow create: if isSuperAdmin()
+        && isValidId(entryId)
+        && isValidAdminAccessEntry(entryId, incoming())
+        && incoming().createdAt == request.time;
+
+      allow update: if isSuperAdmin()
+        && isValidId(entryId)
+        && !isCoreSuperAdminEntry(entryId)
+        && isValidAdminAccessEntry(entryId, incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().identifier == existing().identifier
+        && incoming().type == existing().type
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'role',
+          'status',
+          'addedBy'
+        ]);
+
+      allow delete: if isSuperAdmin()
+        && isValidId(entryId)
+        && !isCoreSuperAdminEntry(entryId);
+    }
+  }
+}

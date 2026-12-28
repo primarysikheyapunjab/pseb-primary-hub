@@ -1,0 +1,6 @@
+{
+  "name": "ਪ੍ਰਾਇਮਰੀ ਸਿੱਖਿਆ ਪੰਜਾਬ — PSEB Primary Hub",
+  "description": "Mobile-first Punjabi primary education hub (Classes 1–5) with live Google Sheet sync, 7 switchable modern themes, 3-language support (PA/HI/EN), Classroom Mode, Videos Hub, and QR previews.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
