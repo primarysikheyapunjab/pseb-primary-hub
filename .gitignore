@@ -1,5 +1,8 @@
-# Local large textbook PDFs (2.5+ GB, exceeds GitHub 100 MB file limit)
-Books/
+# Only the 4 PDFs >100 MB (uploaded to GitHub Release tag 'books-large-v1')
+/Books/Text Books-20261228T172428Z-1-001/Text Books/All Text Books/3RD/3E.pdf
+/Books/Text Books-20261228T172428Z-1-001/Text Books/All Text Books/1ST/1P.pdf
+/Books/Text Books-20261228T172428Z-1-001/Text Books/All Text Books/1ST/1E.pdf
+/Books/Text Books-20261228T172428Z-1-001/Text Books/All Text Books/2ND/2M.pdf
 
 # AI Studio temporary artifacts & screenshots
 **/.aistudio/
