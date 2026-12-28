@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="pa">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PSEB Advanced PDF Splitter &amp; Merger (phghhh + Drive Bridge)</title>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --success: #15803d;
+      --purple: #7e22ce;
+      --orange: #c2410c;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Noto Sans Gurmukhi', sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 12px; }
+    .container { max-width: 1080px; margin: 0 auto; }
+    .header {
+      background: linear-gradient(135deg, var(--primary), #3b82f6);
+      color: #fff; padding: 16px; border-radius: 14px; text-align: center; margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+    }
+    .header h1 { font-size: 20px; font-weight: 800; }
+    .header p { font-size: 13px; opacity: 0.94; margin-top: 4px; }
+    .card {
+      background: var(--card); border-radius: 14px; padding: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06); margin-bottom: 14px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    select, input[type="number"], input[type="text"], textarea {
+      width: 100%; padding: 8px 10px; border: 1.5px solid var(--border); border-radius: 8px;
+      font-size: 14px; font-weight: 600; background: #fff;
+    }
+    .btn {
+      width: 100%; padding: 11px; border: none; border-radius: 9px; font-size: 14px;
+      font-weight: 800; color: #fff; cursor: pointer; margin-top: 6px;
+    }
+    .btn-blue { background: var(--primary); }
+    .btn-green { background: var(--success); }
+    .btn-purple { background: var(--purple); }
+    .btn-orange { background: var(--orange); }
+    .btn-dark { background: #1e293b; }
+    .btn-sm { width: auto; padding: 6px 10px; font-size: 12px; margin-top: 0; border-radius: 7px; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .status {
+      display: none; padding: 10px 12px; border-radius: 8px; font-size: 13px; font-weight: 700;
+      margin-top: 10px; line-height: 1.45;
+    }
+    .status.info { display: block; background: #e0f2fe; color: #0369a1; }
+    .status.ok { display: block; background: #dcfce7; color: #166534; }
+    .status.err { display: block; background: #fee2e2; color: #991b1b; }
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 12px;
+      font-weight: 800; background: #fef3c7; color: #92400e; font-family: monospace;
+    }
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; font-size: 13px; }
+    th, td { border: 1px solid var(--border); padding: 7px 5px; text-align: center; }
+    th { background: #1e293b; color: #fff; }
+    .pg-in { width: 52px; text-align: center; padding: 4px; font-weight: 700; }
+    .pg-readonly { background: #eaf2f8; color: #2e4053; border-color: #aed6f1; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .auto-note { background: #dcfce7; color: #166534; padding: 8px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; margin-bottom: 10px; display: none; }
+    .fallback-box {
+      background: #fff7ed; border: 1.5px dashed #f97316; border-radius: 10px;
+      padding: 10px; margin-top: 10px; font-size: 12px;
+    }
+    .fallback-box summary { font-weight: 800; color: #c2410c; cursor: pointer; }
+    .log-box {
+      background: #0f172a; color: #e2e8f0; font-family: monospace; font-size: 12px;
+      padding: 10px; border-radius: 8px; max-height: 160px; overflow-y: auto; margin-top: 10px;
+      display: none; white-space: pre-wrap;
+    }
+    .hidden { display: none; }
+
+    /* Side-by-Side Preview Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.85);
+      display: none; align-items: center; justify-content: center; padding: 12px; z-index: 9999;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 14px; width: 100%; max-width: 1120px; max-height: 94vh;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .modal-head {
+      background: #1e293b; color: #fff; padding: 12px 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .modal-body {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px;
+      overflow-y: auto; background: #e2e8f0; flex: 1;
+    }
+    .preview-pane {
+      background: #fff; border-radius: 10px; padding: 10px; text-align: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .preview-pane h4 { margin-bottom: 8px; font-size: 13px; color: var(--primary); }
+    .nav-row { display: flex; justify-content: center; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+    .preview-pane canvas { max-width: 100%; height: auto; border: 1px solid #cbd5e1; border-radius: 6px; }
+    .modal-foot {
+      padding: 12px 16px; background: #f8fafc; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    @media (max-width: 640px) { .grid-2, .grid-3, .modal-body { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>PSEB Advanced PDF ਸਪਲਿਟਰ &amp; ਮਰਜਰ</h1>
+    <p>phghhh.html + Google Drive Bridge (60 MB) + ◀ ਪਿੱਛੇ/ਅੱਗੇ ▶ ਸਾਈਡ-ਬਾਏ-ਸਾਈਡ ਪ੍ਰੀਵਿਊ</p>
+  </div>
+
+  <!-- Step 1: Connect Drive -->
+  <div class="card">
+    <div class="top-bar">
+      <strong>1. Google Drive ਕਨੈਕਸ਼ਨ</strong>
+      <button class="btn btn-blue btn-sm" id="btnLoadBooks" onclick="loadDriveBooks()">🔄 Drive ਤੋਂ ਕਿਤਾਬਾਂ ਲੋਡ ਕਰੋ</button>
+    </div>
+    <div id="connStatus" class="status info">ਤਿਆਰ ਹੈ — Drive ਤੋਂ ਕਿਤਾਬਾਂ ਲੋਡ ਹੋ ਰਹੀਆਂ ਹਨ...</div>
+  </div>
+
+  <!-- Step 2: Select Class & Subject -->
+  <div class="card">
+    <div class="grid-3">
+      <div>
+        <label>ਜਮਾਤ (Class)</label>
+        <select id="classSelect" onchange="onClassSubjectChange()">
+          <option value="1">ਪਹਿਲੀ (1st)</option>
+          <option value="2">ਦੂਜੀ (2nd)</option>
+          <option value="3">ਤੀਜੀ (3rd)</option>
+          <option value="4">ਚੌਥੀ (4th)</option>
+          <option value="5" selected>ਪੰਜਵੀਂ (5th)</option>
+        </select>
+      </div>
+      <div>
+        <label>ਵਿਸ਼ਾ (Subject)</label>
+        <select id="subjectSelect" onchange="onClassSubjectChange()">
+          <option value="P" selected>ਪੰਜਾਬੀ (Punjabi)</option>
+          <option value="E">ਅੰਗਰੇਜ਼ੀ (English)</option>
+          <option value="M">ਗਣਿਤ (Math)</option>
+          <option value="EVS">ਵਾਤਾਵਰਨ (EVS)</option>
+          <option value="EVS_E">ਵਾਤਾਵਰਨ (EVS English Med.)</option>
+          <option value="H">ਹਿੰਦੀ (Hindi)</option>
+        </select>
+      </div>
+      <div>
+        <label>Drive ਸੇਵ ਫੋਲਡਰ (ਆਪਣੇ ਆਪ ਬਣੇਗਾ)</label>
+        <input type="text" id="saveFolderPath" value="Split books/Class 5/P" />
+      </div>
+    </div>
+
+    <div id="autoMatchBanner" class="auto-note"></div>
+
+    <div class="grid-2">
+      <div>
+        <label>📘 ਅਸਲ ਕਿਤਾਬ (Exact Auto-Match)</label>
+        <select id="bookSelect"><option value="">-- ਪਹਿਲਾਂ Drive ਲੋਡ ਕਰੋ --</option></select>
+      </div>
+      <div>
+        <label>📗 Solved ਕਿਤਾਬ (Exact Auto-Match)</label>
+        <select id="solvedSelect"><option value="">-- ਕੋਈ Solved ਕਿਤਾਬ ਨਹੀਂ --</option></select>
+      </div>
+    </div>
+
+    <details class="fallback-box">
+      <summary>⚡ ਵੱਡੀ PDF ਲਈ ਸਿੱਧਾ PC/ਫ਼ੋਨ ਤੋਂ ਚੁਣੋ (Local Fallback)</summary>
+      <div class="grid-2" style="margin-top:8px; margin-bottom:0;">
+        <div>
+          <label>ਲੋਕਲ ਅਸਲ ਕਿਤਾਬ PDF</label>
+          <input type="file" id="localBookFile" accept="application/pdf" />
+        </div>
+        <div>
+          <label>ਲੋਕਲ Solved ਕਿਤਾਬ PDF</label>
+          <input type="file" id="localSolvedFile" accept="application/pdf" />
+        </div>
+      </div>
+    </details>
+
+    <button class="btn btn-purple" id="btnLoadDocs" onclick="loadAndOpenTable()" style="margin-top:10px;">
+      🚀 ਦੋਵੇਂ ਕਿਤਾਬਾਂ ਲੋਡ ਕਰੋ &amp; ਪਾਠ ਟੇਬਲ ਖੋਲ੍ਹੋ
+    </button>
+    <div id="loadStatus" class="status"></div>
+  </div>
+
+  <!-- Step 3: Chapters Table -->
+  <div class="card hidden" id="tableCard">
+    <div class="top-bar">
+      <strong>3. ਪਾਠਾਂ ਦੀ ਸੂਚੀ (ਅਗਲੇ ਦਾ ਸ਼ੁਰੂ ਬਦਲਦੇ ਹੀ ਪਿਛਲੇ ਦਾ ਅੰਤ ਆਪਣੇ ਆਪ ਸੈੱਟ ਹੋਵੇਗਾ)</strong>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn btn-blue btn-sm" onclick="addChapterRow()">➕ ਨਵਾਂ ਪਾਠ ਜੋੜੋ</button>
+        <button class="btn btn-orange btn-sm" onclick="downloadAllAsZip()">📦 ZIP ਡਾਊਨਲੋਡ</button>
+        <button class="btn btn-green btn-sm" id="btnProcessAll" onclick="processAllChapters()">☁️ ਸਾਰੇ Drive ਵਿੱਚ ਸੇਵ ਕਰੋ</button>
+      </div>
+    </div>
+
+    <details style="margin-bottom:10px; font-size:12px;">
+      <summary style="cursor:pointer; font-weight:700; color:#1d4ed8;">📋 JSON ਪੇਸਟ ਕਰੋ (phghhh.html ਵਾਂਗ)</summary>
+      <textarea id="jsonPasteBox" rows="3" style="margin-top:6px; font-family:monospace; font-size:12px;" placeholder='[{"id":1,"bStart":5,"sStart":3},{"id":2,"bStart":12,"sStart":8}]'></textarea>
+      <button class="btn btn-dark btn-sm" onclick="importFromJson()" style="margin-top:4px;">JSON ਲੋਡ ਕਰੋ</button>
+    </details>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ਪਾਠ</th>
+            <th>ਫਾਈਲ ਨਾਮ</th>
+            <th>ਅਸਲ PDF<br/>(ਸ਼ੁਰੂ → ਅੰਤ)</th>
+            <th>Solved PDF<br/>(ਸ਼ੁਰੂ → ਅੰਤ)</th>
+            <th>ਸਾਈਡ-ਬਾਏ-ਸਾਈਡ</th>
+            <th>ਸੇਵ</th>
+          </tr>
+        </thead>
+        <tbody id="chapterTbody"></tbody>
+      </table>
+    </div>
+    <div id="procStatus" class="status"></div>
+    <div id="logBox" class="log-box"></div>
+  </div>
+</div>
+
+<!-- Side-by-Side Preview Modal -->
+<div class="modal-bg" id="previewModal">
+  <div class="modal">
+    <div class="modal-head">
+      <strong id="modalTitle">ਪਾਠ ਪ੍ਰੀਵਿਊ</strong>
+      <button class="btn btn-orange btn-sm" onclick="closePreview()">✖ ਬੰਦ ਕਰੋ</button>
+    </div>
+    <div class="modal-body">
+      <div class="preview-pane">
+        <h4>📘 ਅਸਲ ਕਿਤਾਬ (ਪੰਨਾ <span id="prevBookPg"></span> / <span id="prevBookTotal"></span>)</h4>
+        <div class="nav-row">
+          <button class="btn btn-dark btn-sm" onclick="stepPreviewPage('book', -1)">◀ ਪਿੱਛੇ</button>
+          <button class="btn btn-blue btn-sm" onclick="setStartFromPreview('book')">📍 ਇੱਥੋਂ ਸ਼ੁਰੂ ਸੈੱਟ ਕਰੋ</button>
+          <button class="btn btn-dark btn-sm" onclick="stepPreviewPage('book', 1)">ਅੱਗੇ ▶</button>
+        </div>
+        <canvas id="canvasBook"></canvas>
+      </div>
+      <div class="preview-pane">
+        <h4>📗 Solved ਕਿਤਾਬ (ਪੰਨਾ <span id="prevSolvedPg"></span> / <span id="prevSolvedTotal"></span>)</h4>
+        <div class="nav-row">
+          <button class="btn btn-dark btn-sm" onclick="stepPreviewPage('solved', -1)">◀ ਪਿੱਛੇ</button>
+          <button class="btn btn-blue btn-sm" onclick="setStartFromPreview('solved')">📍 ਇੱਥੋਂ ਸ਼ੁਰੂ ਸੈੱਟ ਕਰੋ</button>
+          <button class="btn btn-dark btn-sm" onclick="stepPreviewPage('solved', 1)">ਅੱਗੇ ▶</button>
+        </div>
+        <canvas id="canvasSolved"></canvas>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <span style="font-size:12px; color:#475569; font-weight:600;">ਪਹਿਲਾਂ ਦੋਵੇਂ ਪਾਸੇ ਅਸਲੀ ਪਾਠ ਮਿਲਾ ਕੇ "📍 ਇੱਥੋਂ ਸ਼ੁਰੂ ਸੈੱਟ ਕਰੋ" ਦਬਾਓ।</span>
+      <button class="btn btn-green btn-sm" onclick="approveAndSaveFromModal()">✅ ਓਕੇ — ਮਰਜ PDF Drive ਵਿੱਚ ਸੇਵ ਕਰੋ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  if (window.pdfjsLib) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+
+  const BRIDGE_URL = "https://script.google.com/macros/s/AKfycbxoSLGAxs2P2AyUSdujcfMIcYFac83fUV5mO9jYJ8r1OeQNGyBJ59MzmTEMBZ95nFlbCQ/exec";
+
+  const EXACT_BOOK_MAP = {
+    '1_P': '1st_Punjabi_Book.pdf', '1_E': '1st_English_Book.pdf', '1_M': '1st_Math_Book.pdf',
+    '2_P': '2nd_Punjabi_Book.pdf', '2_E': '2nd_English_Book.pdf', '2_M': '2nd_Math_Book.pdf',
+    '3_E': '3rd_English_Book.pdf', '3_M': '3rd_Math_Book.pdf', '3_EVS': '3rd_EVS_Book.pdf', '3_EVS_E': '3rd_EVS_Book.pdf',
+    '4_E': '4th_English_Book.pdf', '4_M': '4th_Math_Book.pdf', '4_EVS': '4th_EVS_Book.pdf', '4_H': '4th_Hindi_Book.pdf',
+    '5_P': '5th_Punjabi_Book.pdf', '5_E': 'ਪੰਜਵੀਂ ਅੰਗਰੇਜ਼ੀ.pdf', '5_M': '5th_Math_Book.pdf',
+    '5_EVS': '5th_EVS_Book.pdf', '5_EVS_E': '5th_EVS_Book.pdf', '5_H': '5th_Hindi_Book.pdf'
+  };
+
+  const EXACT_SOLVED_MAP = {
+    '1_P': '1st_Punjabi_Solved.pdf', '1_E': '1st_English_Solved.pdf',
+    '2_P': '2nd_Punjabi_Solved.pdf', '2_E': '2nd_English_Solved.pdf',
+    '3_P': '3rd_Punjabi_Solved.pdf', '3_E': 'Fully Solved Rainbow-3.pdf',
+    '3_EVS': '3rd_EVS_Solved.pdf', '3_EVS_E': '3rd_English_Solved.pdf',
+    '4_P': '4th_Punjabi_Solved.pdf', '4_E': 'English class-4.pdf',
+    '4_EVS': '4th_EVS_Solved.pdf', '4_H': '4th_Hindi_Solved.pdf',
+    '5_P': '5th_Punjabi_Solved.pdf', '5_E': 'English Class-5.pdf',
+    '5_EVS': '5th_EVS_Solved.pdf', '5_EVS_E': '5th_English_Solved.pdf', '5_H': '5th_Hindi_Solved.pdf'
+  };
+
+  let driveBooks = [], driveSolved = [], rows = [];
+  let cacheBookBytes = null, cacheBookId = null;
+  let cacheSolvedBytes = null, cacheSolvedId = null;
+  let pdfJsBookDoc = null, pdfJsSolvedDoc = null;
+  let activePreviewIdx = -1, curBookPg = 1, curSolvedPg = 1;
+
+  function log(msg) {
+    const box = document.getElementById('logBox');
+    box.style.display = 'block';
+    box.textContent += `[${new Date().toLocaleTimeString()}] ${msg}\n`;
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function setStatus(id, msg, cls) {
+    const el = document.getElementById(id);
+    el.className = 'status ' + cls;
+    el.textContent = msg;
+  }
+
+  function findByExactName(files, name) {
+    if (!name) return null;
+    const t = name.toLowerCase().trim();
+    return files.find(f => (f.name || '').toLowerCase().trim() === t) || null;
+  }
+
+  function autoSelectBooks() {
+    if (!driveBooks.length && !driveSolved.length) return;
+    const c = document.getElementById('classSelect').value;
+    const s = document.getElementById('subjectSelect').value;
+    const key = `${c}_${s}`;
+    const bMatch = findByExactName(driveBooks, EXACT_BOOK_MAP[key]);
+    const sMatch = findByExactName(driveSolved, EXACT_SOLVED_MAP[key]);
+    document.getElementById('bookSelect').value = bMatch ? bMatch.id : '';
+    document.getElementById('solvedSelect').value = sMatch ? sMatch.id : '';
+    const banner = document.getElementById('autoMatchBanner');
+    banner.style.display = 'block';
+    banner.textContent = `🤖 ਆਟੋ-ਮੈਚ: ${bMatch ? '✅ ' + bMatch.name : '❌ ਅਸਲ ਨਹੀਂ ਮਿਲੀ'} | ${sMatch ? '✅ ' + sMatch.name : '❌ Solved ਨਹੀਂ ਮਿਲੀ'}`;
+  }
+
+  function onClassSubjectChange() {
+    const c = document.getElementById('classSelect').value;
+    const s = document.getElementById('subjectSelect').value;
+    document.getElementById('saveFolderPath').value = `Split books/Class ${c}/${s}`;
+    autoSelectBooks();
+  }
+
+  async function loadDriveBooks() {
+    const btn = document.getElementById('btnLoadBooks');
+    btn.disabled = true;
+    setStatus('connStatus', 'Google Drive ਤੋਂ ਕਿਤਾਬਾਂ ਲੋਡ ਹੋ ਰਹੀਆਂ ਹਨ...', 'info');
+    try {
+      const res = await fetch(`${BRIDGE_URL}?action=listBooks`);
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Unknown error');
+      driveBooks = data.books || [];
+      driveSolved = data.solved || [];
+
+      const bSel = document.getElementById('bookSelect');
+      bSel.innerHTML = '<option value="">-- ਅਸਲ ਕਿਤਾਬ ਚੁਣੋ --</option>';
+      driveBooks.forEach(f => { const o = document.createElement('option'); o.value = f.id; o.textContent = `${f.name} (${f.sizeMB} MB)`; bSel.appendChild(o); });
+      const sSel = document.getElementById('solvedSelect');
+      sSel.innerHTML = '<option value="">-- ਕੋਈ Solved ਕਿਤਾਬ ਨਹੀਂ --</option>';
+      driveSolved.forEach(f => { const o = document.createElement('option'); o.value = f.id; o.textContent = `${f.name} (${f.sizeMB} MB)`; sSel.appendChild(o); });
+      autoSelectBooks();
+      setStatus('connStatus', `✅ ਜੁੜ ਗਿਆ! ਅਸਲ ਕਿਤਾਬਾਂ: ${driveBooks.length} | Solved ਕਿਤਾਬਾਂ: ${driveSolved.length}`, 'ok');
+    } catch (err) {
+      setStatus('connStatus', '❌ ਕਨੈਕਸ਼ਨ ਗਲਤੀ: ' + err.message, 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function base64ToUint8(b64) {
+    const bin = atob(b64), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+  function uint8ToBase64(u8) {
+    let bin = '';
+    for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+
+  async function fetchBookBytes(fileId, isSolved) {
+    const localInput = document.getElementById(isSolved ? 'localSolvedFile' : 'localBookFile');
+    if (localInput && localInput.files && localInput.files[0]) {
+      return new Uint8Array(await localInput.files[0].arrayBuffer());
+    }
+    if (isSolved && cacheSolvedId === fileId && cacheSolvedBytes) return cacheSolvedBytes;
+    if (!isSolved && cacheBookId === fileId && cacheBookBytes) return cacheBookBytes;
+    const res = await fetch(`${BRIDGE_URL}?action=getFile&id=${encodeURIComponent(fileId)}`);
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || 'File load failed');
+    const bytes = base64ToUint8(data.base64);
+    if (isSolved) { cacheSolvedId = fileId; cacheSolvedBytes = bytes; }
+    else { cacheBookId = fileId; cacheBookBytes = bytes; }
+    return bytes;
+  }
+
+  // phghhh.html ਵਾਲਾ autoRecalculateEndPages ਲੌਜਿਕ
+  function autoRecalculateEndPages() {
+    const bTotal = pdfJsBookDoc ? pdfJsBookDoc.numPages : 999;
+    const sTotal = pdfJsSolvedDoc ? pdfJsSolvedDoc.numPages : 999;
+    for (let i = 0; i < rows.length; i++) {
+      if (i < rows.length - 1) {
+        rows[i].bPdfE = Math.max(rows[i].bPdfS, rows[i + 1].bPdfS - 1);
+        if (rows[i].sPdfS > 0 && rows[i + 1].sPdfS > 0) {
+          rows[i].sPdfE = Math.max(rows[i].sPdfS, rows[i + 1].sPdfS - 1);
+        }
+      } else {
+        if (rows[i].bPdfE < rows[i].bPdfS) rows[i].bPdfE = Math.min(bTotal, rows[i].bPdfS + 4);
+        if (rows[i].sPdfS > 0 && rows[i].sPdfE < rows[i].sPdfS) rows[i].sPdfE = Math.min(sTotal, rows[i].sPdfS + 4);
+      }
+    }
+    renderTable();
+  }
+
+  async function loadAndOpenTable() {
+    const bookId = document.getElementById('bookSelect').value;
+    const solvedId = document.getElementById('solvedSelect').value;
+    const hasLocalBook = document.getElementById('localBookFile').files.length > 0;
+    const hasLocalSolved = document.getElementById('localSolvedFile').files.length > 0;
+    if (!bookId && !hasLocalBook) return setStatus('loadStatus', '❌ ਪਹਿਲਾਂ ਅਸਲ ਕਿਤਾਬ ਚੁਣੋ!', 'err');
+
+    const btn = document.getElementById('btnLoadDocs');
+    btn.disabled = true;
+    try {
+      setStatus('loadStatus', '⏳ ਅਸਲ ਕਿਤਾਬ ਲੋਡ ਹੋ ਰਹੀ ਹੈ...', 'info');
+      const bBytes = await fetchBookBytes(bookId, false);
+      pdfJsBookDoc = await pdfjsLib.getDocument({ data: bBytes.slice() }).promise;
+
+      if (solvedId || hasLocalSolved) {
+        setStatus('loadStatus', '⏳ Solved ਕਿਤਾਬ ਲੋਡ ਹੋ ਰਹੀ ਹੈ...', 'info');
+        const sBytes = await fetchBookBytes(solvedId, true);
+        pdfJsSolvedDoc = await pdfjsLib.getDocument({ data: sBytes.slice() }).promise;
+      }
+
+      if (!rows.length) {
+        rows = [{ ch: 1, bPdfS: 1, bPdfE: Math.min(5, pdfJsBookDoc.numPages), sPdfS: pdfJsSolvedDoc ? 1 : 0, sPdfE: pdfJsSolvedDoc ? Math.min(5, pdfJsSolvedDoc.numPages) : 0 }];
+      }
+      renderTable();
+      document.getElementById('tableCard').classList.remove('hidden');
+      setStatus('loadStatus', `✅ ਦੋਵੇਂ PDFs ਤਿਆਰ! ਅਸਲ ਪੰਨੇ: ${pdfJsBookDoc.numPages} | Solved ਪੰਨੇ: ${pdfJsSolvedDoc ? pdfJsSolvedDoc.numPages : 0}`, 'ok');
+    } catch (err) {
+      setStatus('loadStatus', '❌ ਗਲਤੀ: ' + err.message, 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function addChapterRow() {
+    const nextCh = rows.length + 1;
+    const prev = rows[rows.length - 1];
+    const bS = prev ? prev.bPdfE + 1 : 1;
+    const sS = (prev && prev.sPdfS > 0) ? prev.sPdfE + 1 : (pdfJsSolvedDoc ? 1 : 0);
+    rows.push({
+      ch: nextCh,
+      bPdfS: bS, bPdfE: pdfJsBookDoc ? Math.min(pdfJsBookDoc.numPages, bS + 4) : bS + 4,
+      sPdfS: sS, sPdfE: (sS > 0 && pdfJsSolvedDoc) ? Math.min(pdfJsSolvedDoc.numPages, sS + 4) : (sS > 0 ? sS + 4 : 0)
+    });
+    autoRecalculateEndPages();
+  }
+
+  function importFromJson() {
+    try {
+      const arr = JSON.parse(document.getElementById('jsonPasteBox').value.trim());
+      if (!Array.isArray(arr) || !arr.length) throw new Error('ਖਾਲੀ JSON');
+      rows = arr.map((item, i) => ({
+        ch: item.id || item.ch || (i + 1),
+        bPdfS: Number(item.bStart || item.start || 1),
+        bPdfE: Number(item.bEnd || item.end || 1),
+        sPdfS: Number(item.sStart || 0),
+        sPdfE: Number(item.sEnd || 0)
+      }));
+      autoRecalculateEndPages();
+    } catch (e) {
+      alert('JSON ਸਹੀ ਨਹੀਂ ਹੈ: ' + e.message);
+    }
+  }
+
+  function renderTable() {
+    const c = document.getElementById('classSelect').value;
+    const s = document.getElementById('subjectSelect').value;
+    const tbody = document.getElementById('chapterTbody');
+    tbody.innerHTML = '';
+    rows.forEach((r, idx) => {
+      const code = `${c}${s}${r.ch}`;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><b>${r.ch}</b></td>
+        <td><span class="badge">${code}</span></td>
+        <td>
+          <input class="pg-in" type="number" value="${r.bPdfS}" onchange="rows[${idx}].bPdfS=parseInt(this.value,10); autoRecalculateEndPages();" />
+          →
+          <input class="pg-in pg-readonly" type="number" value="${r.bPdfE}" onchange="rows[${idx}].bPdfE=parseInt(this.value,10);" />
+        </td>
+        <td>
+          <input class="pg-in" type="number" value="${r.sPdfS}" onchange="rows[${idx}].sPdfS=parseInt(this.value,10); autoRecalculateEndPages();" />
+          →
+          <input class="pg-in pg-readonly" type="number" value="${r.sPdfE}" onchange="rows[${idx}].sPdfE=parseInt(this.value,10);" />
+        </td>
+        <td><button class="btn btn-blue btn-sm" onclick="openPreview(${idx})">👁️ ਦੇਖੋ</button></td>
+        <td><button class="btn btn-green btn-sm" onclick="processOneChapter(${idx})">✅ Save</button></td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  async function renderPdfPage(pdfDoc, pageNum, canvasId) {
+    const canvas = document.getElementById(canvasId);
+    const ctx = canvas.getContext('2d');
+    if (!pdfDoc || !pageNum || pageNum < 1 || pageNum > pdfDoc.numPages) {
+      canvas.width = 280; canvas.height = 100;
+      ctx.clearRect(0, 0, 280, 100);
+      ctx.font = '14px sans-serif'; ctx.fillText('ਇਹ ਪੰਨਾ ਉਪਲਬਧ ਨਹੀਂ', 60, 55);
+      return;
+    }
+    const page = await pdfDoc.getPage(pageNum);
+    const vp = page.getViewport({ scale: 0.85 });
+    canvas.width = vp.width; canvas.height = vp.height;
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+  }
+
+  async function openPreview(idx) {
+    activePreviewIdx = idx;
+    const r = rows[idx];
+    curBookPg = Math.max(1, r.bPdfS || 1);
+    curSolvedPg = Math.max(1, r.sPdfS || 1);
+    const c = document.getElementById('classSelect').value;
+    const s = document.getElementById('subjectSelect').value;
+    document.getElementById('modalTitle').textContent = `ਪਾਠ ${r.ch} (${c}${s}${r.ch}) — ਸਾਈਡ-ਬਾਏ-ਸਾਈਡ ਮਿਲਾਨ`;
+    document.getElementById('prevBookTotal').textContent = pdfJsBookDoc ? pdfJsBookDoc.numPages : 0;
+    document.getElementById('prevSolvedTotal').textContent = pdfJsSolvedDoc ? pdfJsSolvedDoc.numPages : 0;
+    document.getElementById('previewModal').classList.add('open');
+    await refreshPreviewCanvases();
+  }
+
+  async function refreshPreviewCanvases() {
+    document.getElementById('prevBookPg').textContent = curBookPg;
+    document.getElementById('prevSolvedPg').textContent = pdfJsSolvedDoc ? curSolvedPg : '-';
+    await renderPdfPage(pdfJsBookDoc, curBookPg, 'canvasBook');
+    await renderPdfPage(pdfJsSolvedDoc, curSolvedPg, 'canvasSolved');
+  }
+
+  async function stepPreviewPage(which, delta) {
+    if (which === 'book' && pdfJsBookDoc) curBookPg = Math.max(1, Math.min(pdfJsBookDoc.numPages, curBookPg + delta));
+    if (which === 'solved' && pdfJsSolvedDoc) curSolvedPg = Math.max(1, Math.min(pdfJsSolvedDoc.numPages, curSolvedPg + delta));
+    await refreshPreviewCanvases();
+  }
+
+  function setStartFromPreview(which) {
+    if (activePreviewIdx < 0) return;
+    if (which === 'book') rows[activePreviewIdx].bPdfS = curBookPg;
+    if (which === 'solved') rows[activePreviewIdx].sPdfS = curSolvedPg;
+    autoRecalculateEndPages();
+  }
+
+  function closePreview() { document.getElementById('previewModal').classList.remove('open'); }
+  async function approveAndSaveFromModal() {
+    if (activePreviewIdx < 0) return;
+    closePreview();
+    await processOneChapter(activePreviewIdx);
+  }
+
+  async function extractPages(pdfBytes, startPg, endPg) {
+    const src = await PDFLib.PDFDocument.load(pdfBytes);
+    const total = src.getPageCount();
+    const s = Math.max(1, Math.min(startPg, total)), e = Math.max(s, Math.min(endPg, total));
+    const out = await PDFLib.PDFDocument.create();
+    const idx = [];
+    for (let i = s - 1; i <= e - 1; i++) idx.push(i);
+    (await out.copyPages(src, idx)).forEach(p => out.addPage(p));
+    return await out.save({ useObjectStreams: true, addDefaultPage: false });
+  }
+
+  async function saveToDrive(fileName, pdfBytes) {
+    const folderPath = document.getElementById('saveFolderPath').value.trim() || 'Split books';
+    const res = await fetch(BRIDGE_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'saveFile', folderPath, name: fileName, base64: uint8ToBase64(pdfBytes) })
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || 'Save failed');
+    log(`💾 Drive ਵਿੱਚ ਸੇਵ: ${folderPath}/${fileName}`);
+  }
+
+  async function processOneChapter(idx) {
+    const r = rows[idx];
+    const c = document.getElementById('classSelect').value;
+    const s = document.getElementById('subjectSelect').value;
+    const code = `${c}${s}${r.ch}`;
+    const bookId = document.getElementById('bookSelect').value;
+    const solvedId = document.getElementById('solvedSelect').value;
+    try {
+      setStatus('procStatus', `⏳ ${code} Drive ਵਿੱਚ ਸੇਵ ਹੋ ਰਿਹਾ ਹੈ...`, 'info');
+      const bookBytes = await fetchBookBytes(bookId, false);
+      const chBytes = await extractPages(bookBytes, r.bPdfS, r.bPdfE);
+      await saveToDrive(`${code}.pdf`, chBytes);
+
+      if ((solvedId || document.getElementById('localSolvedFile').files.length > 0) && r.sPdfS > 0 && r.sPdfE > 0) {
+        const solvedBytes = await fetchBookBytes(solvedId, true);
+        const solBytes = await extractPages(solvedBytes, r.sPdfS, r.sPdfE);
+        await saveToDrive(`${code}S.pdf`, solBytes);
+
+        const merged = await PDFLib.PDFDocument.create();
+        const d1 = await PDFLib.PDFDocument.load(chBytes);
+        const d2 = await PDFLib.PDFDocument.load(solBytes);
+        (await merged.copyPages(d1, d1.getPageIndices())).forEach(p => merged.addPage(p));
+        (await merged.copyPages(d2, d2.getPageIndices())).forEach(p => merged.addPage(p));
+        await saveToDrive(`${code}_Merged.pdf`, await merged.save());
+      }
+      setStatus('procStatus', `✅ ${code} ਸਫਲਤਾਪੂਰਵਕ Drive ਵਿੱਚ ਸੇਵ ਹੋ ਗਿਆ!`, 'ok');
+    } catch (err) {
+      log(`❌ ${code} ਗਲਤੀ: ${err.message}`);
+      setStatus('procStatus', `❌ ਗਲਤੀ: ${err.message}`, 'err');
+    }
+  }
+
+  async function processAllChapters() {
+    const btn = document.getElementById('btnProcessAll');
+    btn.disabled = true;
+    for (let i = 0; i < rows.length; i++) await processOneChapter(i);
+    btn.disabled = false;
+    setStatus('procStatus', `🎉 ਸਾਰੇ ${rows.length} ਪਾਠਾਂ ਦਾ ਕੰਮ ਪੂਰਾ ਹੋ ਗਿਆ!`, 'ok');
+  }
+
+  // phghhh.html ਵਾਲਾ NativeZipBuilder
+  class NativeZipBuilder {
+    constructor() { this.files = []; }
+    addFile(name, uint8Data) { this.files.push({ name, data: uint8Data }); }
+    static getCrc(buf) {
+      let t = NativeZipBuilder._t;
+      if (!t) {
+        t = new Uint32Array(256);
+        for (let i = 0; i < 256; i++) {
+          let c = i;
+          for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+          t[i] = c >>> 0;
+        }
+        NativeZipBuilder._t = t;
+      }
+      let crc = 0 ^ (-1);
+      for (let i = 0; i < buf.length; i++) crc = (crc >>> 8) ^ t[(crc ^ buf[i]) & 0xFF];
+      return (crc ^ (-1)) >>> 0;
+    }
+    buildBlob() {
+      const enc = new TextEncoder();
+      let entries = [], offset = 0, parts = [];
+      for (const f of this.files) {
+        const nameBytes = enc.encode(f.name), crc = NativeZipBuilder.getCrc(f.data), size = f.data.length;
+        const hdr = new Uint8Array(30 + nameBytes.length), dv = new DataView(hdr.buffer);
+        dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true); dv.setUint16(6, 0x0800, true);
+        dv.setUint32(14, crc, true); dv.setUint32(18, size, true); dv.setUint32(22, size, true); dv.setUint16(26, nameBytes.length, true);
+        hdr.set(nameBytes, 30); parts.push(hdr); parts.push(f.data);
+        entries.push({ nameBytes, crc, size, offset }); offset += hdr.length + f.data.length;
+      }
+      const cdOffset = offset; let cdSize = 0;
+      for (const e of entries) {
+        const cd = new Uint8Array(46 + e.nameBytes.length), dv = new DataView(cd.buffer);
+        dv.setUint32(0, 0x02014b50, true); dv.setUint16(4, 20, true); dv.setUint16(6, 20, true); dv.setUint16(8, 0x0800, true);
+        dv.setUint32(16, e.crc, true); dv.setUint32(20, e.size, true); dv.setUint32(24, e.size, true); dv.setUint16(28, e.nameBytes.length, true); dv.setUint32(42, e.offset, true);
+        cd.set(e.nameBytes, 46); parts.push(cd); cdSize += cd.length;
+      }
+      const eocd = new Uint8Array(22), dvE = new DataView(eocd.buffer);
+      dvE.setUint32(0, 0x06054b50, true); dvE.setUint16(8, entries.length, true); dvE.setUint16(10, entries.length, true);
+      dvE.setUint32(12, cdSize, true); dvE.setUint32(16, cdOffset, true); parts.push(eocd);
+      return new Blob(parts, { type: "application/zip" });
+    }
+  }
+
+  async function downloadAllAsZip() {
+    try {
+      setStatus('procStatus', '⏳ ZIP ਬਣ ਰਹੀ ਹੈ...', 'info');
+      const zip = new NativeZipBuilder();
+      const c = document.getElementById('classSelect').value;
+      const s = document.getElementById('subjectSelect').value;
+      const bBytes = await fetchBookBytes(document.getElementById('bookSelect').value, false);
+      for (const r of rows) {
+        const code = `${c}${s}${r.ch}`;
+        const chBytes = await extractPages(bBytes, r.bPdfS, r.bPdfE);
+        zip.addFile(`${code}.pdf`, chBytes);
+      }
+      const blob = zip.buildBlob();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `Class${c}_${s}_Chapters.zip`; a.click();
+      setStatus('procStatus', '✅ ZIP ਡਾਊਨਲੋਡ ਹੋ ਗਈ!', 'ok');
+    } catch (e) { setStatus('procStatus', '❌ ' + e.message, 'err'); }
+  }
+
+  onClassSubjectChange();
+  loadDriveBooks();
+</script>
+</body>
+</html>

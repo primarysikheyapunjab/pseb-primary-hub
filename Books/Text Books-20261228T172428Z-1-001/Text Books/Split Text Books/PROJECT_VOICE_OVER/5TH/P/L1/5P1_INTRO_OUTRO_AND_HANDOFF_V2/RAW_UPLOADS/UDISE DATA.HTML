@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="pa">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UDISE All-Sheets Print Studio - GPS Jawadi</title>
+  <!-- xlsx-js-style for 100% Real .xlsx with Colors, Borders & Bold Fonts -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --accent: #2563eb;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 40px;
+    }
+    .panel {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: #fff;
+      padding: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+    }
+    .panel h1 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+    .panel p { font-size: 12px; opacity: 0.92; margin-bottom: 10px; }
+    .box {
+      background: rgba(255,255,255,0.14);
+      padding: 9px 10px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+    .box-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 6px;
+      border: none;
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      background: #fff;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      color: #0f172a;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip input { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-white { background: #fff; color: var(--primary); }
+    .btn-mini { padding: 4px 8px; font-size: 11px; border-radius: 5px; background: rgba(255,255,255,0.25); color: #fff; border: 1px solid rgba(255,255,255,0.5); }
+    .btn-excel { background: #16a34a; color: #fff; }
+    .btn-csv { background: #0f766e; color: #fff; }
+    .btn-print { background: #0ea5e9; color: #fff; }
+    .btn-sync { background: #f59e0b; color: #fff; }
+
+    .preview-wrap { max-width: 1050px; margin: 16px auto; padding: 0 10px; }
+    .card {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+    }
+    .card-header {
+      text-align: center;
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    .card-header h2 { font-size: 17px; color: var(--primary); }
+    .card-header small { font-size: 12px; color: #475569; font-weight: 600; }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    thead { display: table-header-group; }
+    th, td {
+      border: 1px solid #64748b;
+      padding: 8px 6px;
+      text-align: left;
+      vertical-align: middle;
+      word-wrap: break-word;
+    }
+    th {
+      background: #1e3a8a;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
+    tr:nth-child(even) td { background: #f8fafc; }
+    tr.cat-Red td { background: #fce4d6; }
+    tr.cat-Yellow td { background: #fff2cc; }
+    tr.cat-Green td { background: #e2efda; }
+
+    .sig-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 26px;
+      padding-top: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+    }
+    .msg { text-align: center; padding: 30px 10px; font-size: 15px; font-weight: 600; color: var(--primary); }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .panel { display: none !important; }
+      .preview-wrap { max-width: 100%; margin: 0; padding: 0; }
+      .card { box-shadow: none; border: none; padding: 4px; }
+      .table-scroll { overflow: visible !important; }
+      table { font-size: 13px; }
+      th, td { padding: 6px 5px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <h1>📊 UDISE All-Sheets Print Studio (ਸਾਰੀਆਂ 9 ਸ਼ੀਟਾਂ)</h1>
+    <p id="statusText">GPS JAWADI (UDISE: 03090509001) — ਪਹਿਲਾਂ ਸ਼ੀਟ ਚੁਣੋ, ਫਿਰ ਕਾਲਮ ਟਿੱਕ/ਅਨਟਿੱਕ ਕਰੋ</p>
+
+    <!-- STEP 1: Select Sheet -->
+    <div class="box">
+      <div class="box-title">
+        <span>1️⃣ ਸ਼ੀਟ ਚੁਣੋ (Select Sheet / Tab):</span>
+        <button class="btn btn-sync btn-mini" onclick="tryLiveSync()">🔄 Live Sync (Google Sheet)</button>
+      </div>
+      <select id="sheetSelect" onchange="onSheetChange()"></select>
+    </div>
+
+    <!-- STEP 2: Numbered Columns Checkboxes -->
+    <div class="box">
+      <div class="box-title">
+        <span>2️⃣ ਕਾਲਮ ਚੁਣੋ (Column 1, 2, 3... ਟਿੱਕ/ਅਨਟਿੱਕ):</span>
+        <span>
+          <button class="btn btn-mini" onclick="toggleAllCols(true)">✅ All</button>
+          <button class="btn btn-mini" onclick="toggleAllCols(false)">⬜ None</button>
+        </span>
+      </div>
+      <div class="chips" id="columnContainer"></div>
+    </div>
+
+    <!-- STEP 3: Category Color Filter -->
+    <div class="box" id="colorBox">
+      <div class="box-title"><span>3️⃣ ਰੰਗ ਫਿਲਟਰ (Color Filter):</span></div>
+      <div class="chips">
+        <label class="chip"><input type="checkbox" class="cat-cb" value="Green" checked onchange="renderTable()"> 🟢 Green</label>
+        <label class="chip"><input type="checkbox" class="cat-cb" value="Yellow" checked onchange="renderTable()"> 🟡 Yellow</label>
+        <label class="chip"><input type="checkbox" class="cat-cb" value="Red" checked onchange="renderTable()"> 🔴 Red</label>
+      </div>
+    </div>
+
+    <!-- STEP 4: Actions -->
+    <div class="toolbar">
+      <button class="btn btn-white" id="orientBtn" onclick="toggleOrientation()">📄 Portrait</button>
+      <button class="btn btn-excel" onclick="downloadStyledXLSX()">📥 Styled Excel (.xlsx)</button>
+      <button class="btn btn-csv" onclick="downloadCSV()">📄 CSV (.csv)</button>
+      <button class="btn btn-print" onclick="window.print()">🖨️ Print / PDF</button>
+    </div>
+  </div>
+
+  <div class="preview-wrap" id="previewArea"></div>
+
+  <script>
+    const SHEET_ID = "1ar4rV0a2HLBGu7nEF7MT9wEmqQReLQPI2prquUCsqbo";
+    const DEFAULT_HEADERS = [
+      "Point No.",
+      "Category Color",
+      "Section (ਸੈਕਸ਼ਨ)",
+      "UDISE Parameter / Description",
+      "Existing Data (2026-27)",
+      "Updated / New Data",
+      "Change Status"
+    ];
+
+    const s1Basic = [
+      ["1.1", "Green", "Section 1: Basic Info", "ਸਕੂਲ ਦਾ ਨਾਮ (School Name)", "GPS JAWADI", "GPS JAWADI", "No"],
+      ["1.2", "Green", "Section 1: Basic Info", "ਜ਼ਿਲ੍ਹਾ (District)", "LUDHIANA", "LUDHIANA", "No"],
+      ["1.3", "Green", "Section 1: Basic Info", "UDISE+ ਬਲਾਕ (Block)", "LUDHIANA-1", "LUDHIANA-1", "No"],
+      ["1.4", "Green", "Section 1: Basic Info", "ਸਕੂਲ ਲੋਕੇਸ਼ਨ ਕਿਸਮ (Rural / Urban)", "2-Urban (Ward No. 70)", "2-Urban (Ward No. 70)", "No"],
+      ["1.5", "Green", "Section 1: Basic Info", "ਸਕੂਲ ਪਤਾ (School Address)", "GPS JAWADI, WARD NO. 70, LUDHIANA-1, PUNJAB", "GPS JAWADI, WARD NO. 70, LUDHIANA-1, PUNJAB", "No"],
+      ["1.6", "Green", "Section 1: Basic Info", "ਪਿੰਨ ਕੋਡ (Pin Code)", "141013", "141013", "No"],
+      ["1.7", "Green", "Section 1: Basic Info", "ਕਲੱਸਟਰ ਰਿਸੋਰਸ ਸੈਂਟਰ (CRC)", "GPS PHULLANWAL", "GPS PHULLANWAL", "No"],
+      ["1.8", "Green", "Section 1: Basic Info", "ਵਿਧਾਨ ਸਭਾ ਅਤੇ ਲੋਕ ਸਭਾ ਹਲਕਾ", "Ludhiana West / LUDHIANA", "Ludhiana West / LUDHIANA", "No"],
+      ["1.9", "Green", "Section 1: Basic Info", "Latitude / Longitude", "Lat: 30.882616 | Long: 75.827956", "Lat: 30.882616 | Long: 75.827956", "No"],
+      ["1.10", "Yellow", "Section 1: Basic Info", "ਸਕੂਲ ਸੰਪਰਕ ਵੇਰਵਾ (Mobile & Email)", "9780928785 | bpeoludhiana1@gmail.com", "", "Pending"],
+      ["1.11", "Yellow", "Section 1: Basic Info", "ਸਕੂਲ ਮੁਖੀ / ਇੰਚਾਰਜ ਵੇਰਵਾ", "3-Acting Head Teacher: MEENU (9780928785)", "", "Pending"],
+      ["1.12", "Green", "Section 1: Basic Info", "ਮੈਨੇਜਮੈਂਟ ਗਰੁੱਪ ਅਤੇ ਕੋਡ", "A-State Government | 1-Department of Education", "A-State Government | 1-Department of Education", "No"],
+      ["1.13", "Green", "Section 1: Basic Info", "ਸਕੂਲ ਦੀ ਸ਼੍ਰੇਣੀ (Classification)", "1-Formal School", "1-Formal School", "No"],
+      ["1.15", "Yellow", "Section 1: Basic Info", "ਕੀ ਇਹ PM-SHRI ਸਕੂਲ ਹੈ?", "2-No", "", "Pending"],
+      ["1.16", "Green", "Section 1: Basic Info", "ਸਕੂਲ ਕੈਟਾਗਰੀ (Category Code)", "1-Primary (Grades 1 to 5)", "1-Primary (Grades 1 to 5)", "No"],
+      ["1.17", "Green", "Section 1: Basic Info", "ਜਮਾਤਾਂ ਅਤੇ ਪ੍ਰੀ-ਪ੍ਰਾਇਮਰੀ", "1 to 5 | Pre-Primary: 1-Yes (PP1, PP2, PP3)", "1 to 5 | Pre-Primary: 1-Yes (PP1, PP2, PP3)", "No"],
+      ["1.18", "Green", "Section 1: Basic Info", "ਸਕੂਲ ਦੀ ਕਿਸਮ (Type of School)", "3-Co-Educational", "3-Co-Educational", "No"],
+      ["1.21", "Yellow", "Section 1: Basic Info", "ਫਾਰਮ ਭਰਨ ਵਾਲੇ ਦਾ ਵੇਰਵਾ", "1-HoS/In-Charge: MEENU (9780928785)", "", "Pending"],
+      ["1.22", "Red", "Section 1: Basic Info", "ਵਿਦਿਅਕ ਸੈਸ਼ਨ ਦੀ ਮਿਤੀ", "01/04/2026 TO 31/03/2027", "", "Pending"],
+      ["1.23", "Green", "Section 1: Basic Info", "ਸਕੂਲ ਦੀ ਸਥਾਪਨਾ ਦਾ ਸਾਲ", "1962", "1962", "No"],
+      ["1.24", "Green", "Section 1: Basic Info", "ਮਾਨਤਾ ਸਥਿਤੀ ਅਤੇ ਸਾਲ", "Pre-Primary & Primary: 1-Permanent (1962)", "Pre-Primary & Primary: 1-Permanent (1962)", "No"],
+      ["1.25", "Green", "Section 1: Basic Info", "ਪੜ੍ਹਾਈ ਦਾ ਮਾਧਿਅਮ", "Medium-1: 13-Punjabi | Medium-2: 19-English", "Medium-1: 13-Punjabi | Medium-2: 19-English", "No"],
+      ["1.26", "Green", "Section 1: Basic Info", "ਸਕੂਲ ਵਿੱਚ ਪੜ੍ਹਾਏ ਜਾਂਦੇ ਵਿਸ਼ੇ", "Punjabi, English, Hindi, Maths, EVS, Computer", "Punjabi, English, Hindi, Maths, EVS, Computer", "No"],
+      ["1.27(a)", "Green", "Section 1: Basic Info", "ਪ੍ਰਾਇਮਰੀ ਸਿਲੇਬਸ", "2-State", "2-State", "No"],
+      ["1.28", "Green", "Section 1: Basic Info", "ਘੱਟ-ਗਿਣਤੀ ਸਕੂਲ", "2-No", "2-No", "No"]
+    ];
+
+    const s1AProfile = [
+      ["1.32", "Green", "Section 1A: Profile", "ਸਕੂਲ ਸਮੇਂ ਤੋਂ ਬਾਅਦ ਸਕਿੱਲ ਟ੍ਰੇਨਿੰਗ ਸੈਂਟਰ", "2-No", "2-No", "No"],
+      ["1.33", "Green", "Section 1A: Profile", "ਰਿਹਾਇਸ਼ੀ ਸਕੂਲ", "3-Non-Residential", "3-Non-Residential", "No"],
+      ["1.34", "Green", "Section 1A: Profile", "ਸ਼ਿਫਟ ਸਕੂਲ (Morning/Evening)", "1-Yes", "1-Yes", "No"],
+      ["1.35", "Green", "Section 1A: Profile", "ਮਾਤ-ਭਾਸ਼ਾ ਵਿੱਚ ਪੜ੍ਹਾਈ", "1-Yes", "1-Yes", "No"],
+      ["1.36", "Green", "Section 1A: Profile", "ਨਜ਼ਦੀਕੀ ਸਰਕਾਰੀ ਸਕੂਲ ਦੀ ਦੂਰੀ", "0 km", "0 km", "No"],
+      ["1.37", "Green", "Section 1A: Profile", "ਪੱਕੀ ਸੜਕ ਨਾਲ ਪਹੁੰਚ", "1-Yes", "1-Yes", "No"],
+      ["1.38", "Red", "Section 1A: Profile", "ਪਿਛਲੇ ਸੈਸ਼ਨ ਦੇ ਕੁੱਲ ਪੜ੍ਹਾਈ ਵਾਲੇ ਦਿਨ", "223", "", "Pending"],
+      ["1.39", "Green", "Section 1A: Profile", "CCE ਲਾਗੂ ਹੈ ਅਤੇ ਰਿਕਾਰਡ ਸਾਂਝਾ ਹੁੰਦਾ ਹੈ?", "1-Yes", "1-Yes", "No"],
+      ["1.40", "Yellow", "Section 1A: Profile", "ਸਕੂਲ ਕੈਂਪਸ ਵਿੱਚ ਆਂਗਣਵਾੜੀ ਸੈਂਟਰ", "2-No", "", "Pending"],
+      ["1.41", "Green", "Section 1A: Profile", "ਬਾਲਵਾਟਿਕਾ ਸ਼ੁਰੂ ਕੀਤੀ ਗਈ ਹੈ?", "1-Yes", "1-Yes", "No"],
+      ["1.42", "Red", "Section 1A: Profile", "Out of School ਬੱਚੇ ਦਾਖਲ ਹਨ?", "2-No", "", "Pending"],
+      ["1.43", "Red", "Section 1A: Profile", "Remedial Teaching ਵਾਲੇ ਬੱਚੇ", "0", "", "Pending"],
+      ["1.44", "Red", "Section 1A: Profile", "Learning Enhancement ਵਾਲੇ ਬੱਚੇ", "0", "", "Pending"],
+      ["1.45", "Red", "Section 1A: Profile", "ਪਿਛਲੇ ਸਾਲ ਅਧਿਕਾਰੀਆਂ ਦੀਆਂ ਵਿਜ਼ਿਟਾਂ", "Acad: 0 | CRC: 0 | Block: 0 | Dist: 0", "", "Pending"],
+      ["1.46(a,b)", "Green", "Section 1A: Profile", "SMC ਗਠਨ", "1-Yes", "1-Yes", "No"],
+      ["1.46(c)", "Red", "Section 1A: Profile", "SMC/SDMC ਮੀਟਿੰਗਾਂ ਦੀ ਗਿਣਤੀ", "29", "", "Pending"],
+      ["1.46(d)", "Yellow", "Section 1A: Profile", "ਸਕੂਲ ਡਿਵੈਲਪਮੈਂਟ ਪਲਾਨ (SDP)", "1-Yes | Year: 2023", "", "Pending"],
+      ["1.47(a,b)", "Green", "Section 1A: Profile", "SBC ਅਤੇ Academic Committee", "SBC: 1-Yes | AC: 1-Yes", "SBC: 1-Yes | AC: 1-Yes", "No"],
+      ["1.47(c)", "Red", "Section 1A: Profile", "PTA ਗਠਨ ਅਤੇ ਮੀਟਿੰਗਾਂ", "1-Yes | Meetings: 3", "", "Pending"],
+      ["1.48", "Green", "Section 1A: Profile", "PFMS ਅਧੀਨ ਰਜਿਸਟਰਡ ਹੈ?", "1-Yes", "1-Yes", "No"],
+      ["1.49", "Yellow", "Section 1A: Profile", "ਮਲਟੀ-ਕਲਾਸ ਯੂਨਿਟ (Multi-class Units)", "2-No", "", "Pending"],
+      ["1.50", "Green", "Section 1A: Profile", "ਕੀ ਸਕੂਲ School Complex ਦਾ ਹਿੱਸਾ ਹੈ?", "2-No", "2-No", "No"],
+      ["1.51", "Green", "Section 1A: Profile", "ਕੀ ਸਕੂਲ Hub School ਹੈ?", "2-No", "2-No", "No"],
+      ["1.52", "Green", "Section 1A: Profile", "Ek Bharat Shreshtha Bharat (EBSB) ਗਤੀਵਿਧੀ", "1-Yes", "1-Yes", "No"],
+      ["1.53", "Green", "Section 1A: Profile", "Fit India School ਸਰਟੀਫਾਈਡ ਹੈ?", "1-Yes", "1-Yes", "No"],
+      ["1.54", "Green", "Section 1A: Profile", "Holistic Report Card ਦਿੱਤਾ ਜਾ ਰਿਹਾ ਹੈ?", "1-Yes", "1-Yes", "No"],
+      ["1.55", "Yellow", "Section 1A: Profile", "ਕੀ AI ਸਿਲੇਬਸ ਵਿੱਚ ਪੜ੍ਹਾਇਆ ਜਾ ਰਿਹਾ ਹੈ?", "2-No", "", "Pending"],
+      ["1.56", "Red", "Section 1A: Profile", "ਮੁਫ਼ਤ ਕਿਤਾਬਾਂ, TLM, ਖੇਡ ਸਮੱਗਰੀ ਅਤੇ ਵਰਦੀਆਂ ਮਿਲਣ ਦਾ ਮਹੀਨਾ", "Books/Uniforms: 1-Yes (03-MAR) | TLM: 1-Yes", "", "Pending"],
+      ["1.57.1", "Green", "Section 1A: Profile", "Academic Enrichment Activities (Classes 1-5)", "1-Yes (1 to 5)", "1-Yes (1 to 5)", "No"],
+      ["1.57.2", "Red", "Section 1A: Profile", "Cyber Safety Orientation ਪ੍ਰਾਪਤ ਕਰਨ ਵਾਲੇ ਬੱਚੇ", "0 -> Update to All Students", "", "Pending"],
+      ["1.57.3", "Red", "Section 1A: Profile", "Psycho-Social Training ਪ੍ਰਾਪਤ ਕਰਨ ਵਾਲੇ ਬੱਚੇ", "0 -> Update to All Students", "", "Pending"]
+    ];
+
+    const s1BSafety = [
+      ["1.58.1", "Green", "Section 1B: Safety", "School Disaster Management Plan (SDMP) ਬਣਿਆ ਹੈ?", "1-Yes", "1-Yes", "No"],
+      ["1.58.2", "Yellow", "Section 1B: Safety", "Structural Safety Audit ਹੋਇਆ ਹੈ?", "2-No -> 1-Yes", "", "Pending"],
+      ["1.58.3", "Yellow", "Section 1B: Safety", "Non-Structural Safety Audit ਹੋਇਆ ਹੈ?", "2-No -> 1-Yes", "", "Pending"],
+      ["1.58.4", "Yellow", "Section 1B: Safety", "CCTV ਕੈਮਰੇ ਅਤੇ ਗਿਣਤੀ", "1-Yes | Total: 8", "", "Pending"],
+      ["1.58.5", "Yellow", "Section 1B: Safety", "Fire Extinguishers", "1-Yes", "", "Pending"],
+      ["1.58.6", "Green", "Section 1B: Safety", "ਨੋਡਲ ਟੀਚਰ ਨਿਯੁਕਤ", "1-Yes", "1-Yes", "No"],
+      ["1.58.7", "Green", "Section 1B: Safety", "ਨਿਯਮਤ ਸੇਫਟੀ ਟ੍ਰੇਨਿੰਗ", "1-Yes", "1-Yes", "No"],
+      ["1.58.8", "Green", "Section 1B: Safety", "Disaster Management ਸਿਲੇਬਸ", "1-Yes", "1-Yes", "No"],
+      ["1.58.10", "Green", "Section 1B: Safety", "ਡਿਸਪਲੇ ਬੋਰਡ ਸੇਫਟੀ ਹਦਾਇਤਾਂ", "1-Yes", "1-Yes", "No"],
+      ["1.58.11", "Green", "Section 1B: Safety", "First Level Counsellor", "1-Yes", "1-Yes", "No"],
+      ["1.58.12", "Yellow", "Section 1B: Safety", "ਆਡਿਟ ਬਾਰੰਬਾਰਤਾ", "2-Twice", "", "Pending"],
+      ["1.58.13", "Yellow", "Section 1B: Safety", "ਅਧਿਆਪਕਾਂ ਦੀਆਂ ਫੋਟੋਆਂ ਡਿਸਪਲੇ", "1-Yes", "", "Pending"],
+      ["1.58.14", "Green", "Section 1B: Safety", "Vidya Pravesh ਮਾਡਿਊਲ", "1-Yes", "1-Yes", "No"],
+      ["1.58.15", "Green", "Section 1B: Safety", "ਵਿਦਿਆਰਥੀਆਂ ਦੀ ਹਾਜ਼ਰੀ", "Register & Electronic", "Register & Electronic", "No"],
+      ["1.58.16", "Green", "Section 1B: Safety", "ਅਧਿਆਪਕਾਂ ਦੀ ਹਾਜ਼ਰੀ", "Register & Electronic", "Register & Electronic", "No"],
+      ["1.58.17", "Green", "Section 1B: Safety", "Youth Club ਗਠਨ", "1-Yes", "1-Yes", "No"],
+      ["1.58.18", "Green", "Section 1B: Safety", "Eco Club (Mission LIFE)", "1-Yes", "1-Yes", "No"],
+      ["1.58.19", "Yellow", "Section 1B: Safety", "Teacher ID Cards", "1-Yes", "", "Pending"],
+      ["1.58.20", "Green", "Section 1B: Safety", "SSSA Self-Certification", "1-Yes", "1-Yes", "No"]
+    ];
+
+    const s1CGrants = [
+      ["1.59", "Red", "Section 1C: Grants", "ਸਮੱਗਰ ਸਿੱਖਿਆ ਗ੍ਰਾਂਟਾਂ (Receipt & Exp.)", "Receipt: 1,28,150 | Exp: 1,22,535", "", "Pending"],
+      ["1.60", "Red", "Section 1C: Grants", "NGO / PSU / Community ਸਹਾਇਤਾ", "2-No (All)", "", "Pending"],
+      ["1.61", "Yellow", "Section 1C: Grants", "ਸਟਾਕ ਰਜਿਸਟਰ (ICT, Sports, Library)", "1-Yes (All 3 Maintained)", "", "Pending"],
+      ["1.62", "Red", "Section 1C: Grants", "ਹੋਰ ਸਾਲਾਨਾ ਖ਼ਰਚੇ", "0 (All)", "", "Pending"]
+    ];
+
+    const s2Infra = [
+      ["2.1", "Green", "Section 2: Infrastructure", "ਇਮਾਰਤ ਦੀ ਸਥਿਤੀ", "3-Government Owned", "3-Government Owned", "No"],
+      ["2.2", "Yellow", "Section 2: Infrastructure", "ਬਿਲਡਿੰਗ ਬਲਾਕ", "Total: 2 (1 Single, 1 Double Storey)", "", "Pending"],
+      ["2.3", "Yellow", "Section 2: Infrastructure", "ਕਲਾਸਰੂਮ ਗਿਣਤੀ ਅਤੇ ਹਾਲਤ", "Total: 14 (2 Pre-Pri, 12 Pri) | Good: 14", "", "Pending"],
+      ["2.4", "Yellow", "Section 2: Infrastructure", "ਚਾਰਦੀਵਾਰੀ ਦੀ ਕਿਸਮ", "1-Pucca", "", "Pending"],
+      ["2.5(a,b)", "Yellow", "Section 2: Infrastructure", "ਬਿਜਲੀ, ਪੱਖੇ ਅਤੇ ਸੋਲਰ ਪੈਨਲ", "Elec: Yes | Fans: 14 | Solar: Yes", "", "Pending"],
+      ["2.6", "Yellow", "Section 2: Infrastructure", "ਹੋਰ ਕਮਰੇ (Other Rooms)", "2 (HM Room: 1 | Comp Lab: 1)", "", "Pending"],
+      ["2.7", "Yellow", "Section 2: Infrastructure", "ਟਾਇਲਟ, ਯੂਰੀਨਲ, ਹੈਂਡਵਾਸ਼", "Boys: 2 | Girls: 2 | Urinals: 2", "", "Pending"],
+      ["2.8", "Yellow", "Section 2: Infrastructure", "ਹੱਥ ਧੋਣ ਦੇ ਪੁਆਇੰਟ", "1-Yes | Points: 6", "", "Pending"],
+      ["2.9", "Yellow", "Section 2: Infrastructure", "ਪੀਣ ਵਾਲਾ ਪਾਣੀ, RO, ਟੈਸਟਿੰਗ", "Tap/Borewell, RO, Lab Test: Yes", "", "Pending"],
+      ["2.10", "Yellow", "Section 2: Infrastructure", "Rain Water Harvesting", "2-No", "", "Pending"],
+      ["2.11(a-c)", "Yellow", "Section 2: Infrastructure", "ਲਾਇਬ੍ਰੇਰੀ/ਬੁੱਕ ਬੈਂਕ ਕਿਤਾਬਾਂ", "Lib: 562 | Bank: 42 | Corner: 562", "", "Pending"],
+      ["2.11(d)", "Red", "Section 2: Infrastructure", "ਇਸ਼ੂ ਕੀਤੀਆਂ ਕਿਤਾਬਾਂ", "125", "", "Pending"],
+      ["2.12", "Green", "Section 2: Infrastructure", "ਕੁੱਲ ਜ਼ਮੀਨ (Land Area)", "1000 Sq Yard | Exp. Land: No", "1000 Sq Yard | Exp. Land: No", "No"],
+      ["2.13", "Yellow", "Section 2: Infrastructure", "ਖੇਡ ਮੈਦਾਨ", "1-Yes (Badminton: 300 Sq Ft)", "", "Pending"],
+      ["2.14(a)", "Red", "Section 2: Infrastructure", "ਸਿਹਤ ਚੈੱਕਅੱਪ", "1-Yes (All checks)", "", "Pending"],
+      ["2.14(b-g)", "Yellow", "Section 2: Infrastructure", "Albendazole, Iron, First Aid", "Deworming: 2 doses | Rest: Yes", "", "Pending"],
+      ["2.15", "Yellow", "Section 2: Infrastructure", "ਰੈਂਪ (Ramp for CWSN)", "2-No", "", "Pending"],
+      ["2.16", "Yellow", "Section 2: Infrastructure", "ਸਪੈਸ਼ਲ ਐਜੂਕੇਟਰ", "3-No", "", "Pending"],
+      ["2.17", "Yellow", "Section 2: Infrastructure", "ਕਿਚਨ ਗਾਰਡਨ ਅਤੇ ਸ਼ੈੱਡ", "Both: 1-Yes", "", "Pending"],
+      ["2.18", "Yellow", "Section 2: Infrastructure", "ਕੂੜੇਦਾਨ", "1-Yes (All)", "", "Pending"],
+      ["2.19", "Yellow", "Section 2: Infrastructure", "ਵਿਦਿਆਰਥੀ ਫਰਨੀਚਰ", "1-Yes | For Students: 1118", "", "Pending"],
+      ["2.21", "Green", "Section 2: Infrastructure", "ਬੋਰਡਿੰਗ / ਹੋਸਟਲ", "2-No", "2-No", "No"]
+    ];
+
+    const s2Digital = [
+      ["2.23", "Yellow", "Section 2: Digital & Equip", "PA ਸਿਸਟਮ ਅਤੇ ਬਾਇਓਮੈਟ੍ਰਿਕ", "PA: Yes | Biometric: Not Functional -> Yes", "", "Pending"],
+      ["2.24", "Yellow", "Section 2: Digital & Equip", "ਕੰਪਿਊਟਰ, ਪ੍ਰੋਜੈਕਟਰ, ਸਮਾਰਟ ਕਲਾਸ", "Desktops: 20 | Projectors: 2 | Smart: 2", "", "Pending"],
+      ["2.25", "Yellow", "Section 2: Digital & Equip", "ਕੰਪਿਊਟਰ / ICT ਲੈਬ", "1-Yes (18 Functional PCs)", "", "Pending"],
+      ["2.26", "Yellow", "Section 2: Digital & Equip", "ਇੰਟਰਨੈੱਟ ਸਹੂਲਤ", "1-Yes (Broadband)", "", "Pending"],
+      ["2.27", "Yellow", "Section 2: Digital & Equip", "ICT ਟੂਲ ਅਤੇ ਈ-ਕੰਟੈਂਟ", "ICT/e-Content: Yes | CWSN Tech: No", "", "Pending"],
+      ["2.28", "Yellow", "Section 2: Digital & Equip", "ਡਿਜੀਟਲ ਲਾਇਬ੍ਰੇਰੀ", "2-No", "", "Pending"]
+    ];
+
+    const allMasterRows = [...s1Basic, ...s1AProfile, ...s1BSafety, ...s1CGrants, ...s2Infra, ...s2Digital];
+
+    let sheetsData = {
+      "Master_Data": { label: "1. Master_Data (ਸਾਰੇ 107 ਪੁਆਇੰਟ)", headers: [...DEFAULT_HEADERS], rows: allMasterRows },
+      "UDISE_Dynamic_View": { label: "2. UDISE_Dynamic_View", headers: [...DEFAULT_HEADERS], rows: allMasterRows },
+      "Print_Preview": { label: "3. Print_Preview (ਪ੍ਰਿੰਟ ਪ੍ਰੀਵਿਊ)", headers: [...DEFAULT_HEADERS], rows: allMasterRows },
+      "1_Basic_Info": { label: "4. 1_Basic_Info (ਮੁੱਢਲੀ ਜਾਣਕਾਰੀ)", headers: [...DEFAULT_HEADERS], rows: s1Basic },
+      "1A_Profile": { label: "5. 1A_Profile (ਸਕੂਲ ਪ੍ਰੋਫਾਈਲ)", headers: [...DEFAULT_HEADERS], rows: s1AProfile },
+      "1B_Safety": { label: "6. 1B_Safety (ਸਕੂਲ ਸੇਫਟੀ)", headers: [...DEFAULT_HEADERS], rows: s1BSafety },
+      "1C_Grants": { label: "7. 1C_Grants (ਗ੍ਰਾਂਟਾਂ ਅਤੇ ਖ਼ਰਚਾ)", headers: [...DEFAULT_HEADERS], rows: s1CGrants },
+      "2_Infrastructure": { label: "8. 2_Infrastructure (ਇਮਾਰਤ/ਸਹੂਲਤਾਂ)", headers: [...DEFAULT_HEADERS], rows: s2Infra },
+      "2_Digital_Equip": { label: "9. 2_Digital_Equip (ਡਿਜੀਟਲ ਉਪਕਰਨ)", headers: [...DEFAULT_HEADERS], rows: s2Digital }
+    };
+
+    let currentSheetKey = "Master_Data";
+    let isLandscape = false;
+    let printStyleEl = document.createElement('style');
+    document.head.appendChild(printStyleEl);
+    updatePageOrientation();
+
+    function updatePageOrientation() {
+      printStyleEl.innerHTML = `@page { size: A4 ${isLandscape ? 'landscape' : 'portrait'}; margin: 10mm; }`;
+      document.getElementById('orientBtn').innerText = `📄 ${isLandscape ? 'Landscape' : 'Portrait'}`;
+    }
+
+    function toggleOrientation() {
+      isLandscape = !isLandscape;
+      updatePageOrientation();
+    }
+
+    function populateSheetDropdown() {
+      const sel = document.getElementById('sheetSelect');
+      sel.innerHTML = '';
+      Object.keys(sheetsData).forEach(key => {
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.innerText = sheetsData[key].label;
+        sel.appendChild(opt);
+      });
+      sel.value = currentSheetKey;
+      buildColumnCheckboxes();
+    }
+
+    function onSheetChange() {
+      currentSheetKey = document.getElementById('sheetSelect').value;
+      buildColumnCheckboxes();
+    }
+
+    function buildColumnCheckboxes() {
+      const sheet = sheetsData[currentSheetKey];
+      const box = document.getElementById('columnContainer');
+      box.innerHTML = '';
+      sheet.headers.forEach((hdr, idx) => {
+        const defaultChecked = ![1, 2, 6].includes(idx) || sheet.headers.length <= 4;
+        const label = document.createElement('label');
+        label.className = 'chip';
+        label.innerHTML = `<input type="checkbox" class="col-cb" value="${idx}" ${defaultChecked ? 'checked' : ''} onchange="renderTable()"> <strong>${idx + 1}.</strong> ${hdr}`;
+        box.appendChild(label);
+      });
+
+      const hasColors = sheet.rows.some(r => ["Green", "Yellow", "Red"].includes((r[1] || "").trim()));
+      document.getElementById('colorBox').style.display = hasColors ? 'block' : 'none';
+      renderTable();
+    }
+
+    function toggleAllCols(state) {
+      document.querySelectorAll('.col-cb').forEach(cb => cb.checked = state);
+      renderTable();
+    }
+
+    function getSelectedCols() {
+      return Array.from(document.querySelectorAll('.col-cb:checked')).map(cb => parseInt(cb.value, 10));
+    }
+
+    function getSelectedColors() {
+      return Array.from(document.querySelectorAll('.cat-cb:checked')).map(cb => cb.value);
+    }
+
+    function getFilteredRows() {
+      const sheet = sheetsData[currentSheetKey];
+      const hasColors = document.getElementById('colorBox').style.display === 'block';
+      const allowedColors = getSelectedColors();
+      return hasColors
+        ? sheet.rows.filter(r => allowedColors.includes((r[1] || "").trim()))
+        : sheet.rows;
+    }
+
+    function renderTable() {
+      const area = document.getElementById('previewArea');
+      const sheet = sheetsData[currentSheetKey];
+      const cols = getSelectedCols();
+      if (cols.length === 0) {
+        area.innerHTML = '<div class="msg">⚠️ ਕਿਰਪਾ ਕਰਕੇ ਉੱਪਰੋਂ ਘੱਟੋ-ਘੱਟ ਇੱਕ ਕਾਲਮ ਚੁਣੋ।</div>';
+        return;
+      }
+
+      const hasColors = document.getElementById('colorBox').style.display === 'block';
+      const rows = getFilteredRows();
+
+      if (rows.length === 0) {
+        area.innerHTML = '<div class="msg">ℹ️ ਚੁਣੇ ਹੋਏ ਫਿਲਟਰ ਵਿੱਚ ਕੋਈ ਡਾਟਾ ਨਹੀਂ ਹੈ।</div>';
+        return;
+      }
+
+      area.innerHTML = `
+        <div class="card">
+          <div class="card-header">
+            <h2>GPS JAWADI (UDISE: 03090509001) — ${sheet.label}</h2>
+            <small>ਕੁੱਲ ਰੋਅ: ${rows.length} | ਚੁਣੇ ਕਾਲਮ: ${cols.length}</small>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>${cols.map(ci => `<th>${sheet.headers[ci]}</th>`).join('')}</tr>
+              </thead>
+              <tbody>
+                ${rows.map(r => {
+                  const cat = hasColors ? (r[1] || "").trim() : "";
+                  return `<tr class="${cat ? 'cat-' + cat : ''}">
+                    ${cols.map(ci => `<td>${r[ci] || ''}</td>`).join('')}
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="sig-row">
+            <span>Verified By: Head Teacher / In-Charge</span>
+            <span>Signature & Stamp: ___________________</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function csvEscape(val) {
+      return `"${(val || '').toString().replace(/\r?\n/g, ' ').replace(/"/g, '""')}"`;
+    }
+
+    function downloadCSV() {
+      const sheet = sheetsData[currentSheetKey];
+      const cols = getSelectedCols();
+      if (cols.length === 0) { alert('ਪਹਿਲਾਂ ਘੱਟੋ-ਘੱਟ ਇੱਕ ਕਾਲਮ ਚੁਣੋ।'); return; }
+      const rows = getFilteredRows();
+
+      const lines = [cols.map(ci => csvEscape(sheet.headers[ci])).join(',')];
+      rows.forEach(r => lines.push(cols.map(ci => csvEscape(r[ci])).join(',')));
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${currentSheetKey}_filtered.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // 100% REAL STYLED .XLSX WITH COLORS, BORDERS, MERGED TITLE & BOLD HEADERS
+    function downloadStyledXLSX() {
+      if (typeof XLSX === 'undefined') {
+        alert('ਇੰਟਰਨੈੱਟ ਚੈੱਕ ਕਰੋ। xlsx-js-style ਲਾਇਬ੍ਰੇਰੀ ਲੋਡ ਨਹੀਂ ਹੋਈ।');
+        return;
+      }
+      const sheet = sheetsData[currentSheetKey];
+      const cols = getSelectedCols();
+      if (cols.length === 0) { alert('ਪਹਿਲਾਂ ਘੱਟੋ-ਘੱਟ ਇੱਕ ਕਾਲਮ ਚੁਣੋ।'); return; }
+      const hasColors = document.getElementById('colorBox').style.display === 'block';
+      const rows = getFilteredRows();
+
+      const borderAll = {
+        top:    { style: "thin", color: { rgb: "64748B" } },
+        bottom: { style: "thin", color: { rgb: "64748B" } },
+        left:   { style: "thin", color: { rgb: "64748B" } },
+        right:  { style: "thin", color: { rgb: "64748B" } }
+      };
+
+      const titleStyle = {
+        font: { name: "Arial", sz: 13, bold: true, color: { rgb: "FFFFFF" } },
+        fill: { fgColor: { rgb: "0F172A" } },
+        alignment: { horizontal: "center", vertical: "center", wrapText: true },
+        border: borderAll
+      };
+
+      const headerStyle = {
+        font: { name: "Arial", sz: 11, bold: true, color: { rgb: "FFFFFF" } },
+        fill: { fgColor: { rgb: "1E3A8A" } },
+        alignment: { horizontal: "center", vertical: "center", wrapText: true },
+        border: borderAll
+      };
+
+      const colorMap = {
+        "Green":  "E2EFDA",
+        "Yellow": "FFF2CC",
+        "Red":    "FCE4D6"
+      };
+
+      const aoa = [];
+      // Row 0: Title Row
+      aoa.push([{ v: `GPS JAWADI (UDISE: 03090509001) — ${sheet.label}`, t: "s", s: titleStyle }]);
+      // Row 1: Column Headers
+      aoa.push(cols.map(ci => ({ v: sheet.headers[ci] || '', t: "s", s: headerStyle })));
+      // Row 2+: Data Rows with Colors & Borders
+      rows.forEach((r, rIdx) => {
+        const cat = hasColors ? (r[1] || "").trim() : "";
+        const bgHex = colorMap[cat] || (rIdx % 2 === 1 ? "F8FAFC" : "FFFFFF");
+
+        const styledRow = cols.map(ci => {
+          const isPoint = ci === 0;
+          return {
+            v: (r[ci] || '').toString(),
+            t: "s",
+            s: {
+              font: { name: "Arial", sz: 10.5, bold: isPoint, color: { rgb: "0F172A" } },
+              fill: { fgColor: { rgb: bgHex } },
+              alignment: {
+                horizontal: isPoint ? "center" : "left",
+                vertical: "center",
+                wrapText: true
+              },
+              border: borderAll
+            }
+          };
+        });
+        aoa.push(styledRow);
+      });
+
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+
+      // Merge title row across all selected columns
+      if (cols.length > 1) {
+        ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: cols.length - 1 } }];
+      }
+
+      // Column widths
+      ws['!cols'] = cols.map(ci => {
+        const hdr = (sheet.headers[ci] || '').toLowerCase();
+        if (hdr.includes('description') || hdr.includes('parameter')) return { wch: 44 };
+        if (hdr.includes('existing') || hdr.includes('updated')) return { wch: 32 };
+        if (hdr.includes('point')) return { wch: 12 };
+        return { wch: 20 };
+      });
+
+      // Row heights
+      ws['!rows'] = [{ hpt: 28 }, { hpt: 26 }];
+
+      const wb = XLSX.utils.book_new();
+      const safeName = currentSheetKey.substring(0, 30);
+      XLSX.utils.book_append_sheet(wb, ws, safeName);
+      XLSX.writeFile(wb, `${currentSheetKey}_styled.xlsx`);
+    }
+
+    function parseCSV(text) {
+      const rows = []; let row = [], val = '', inQ = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i], n = text[i + 1];
+        if (c === '"' && inQ && n === '"') { val += '"'; i++; }
+        else if (c === '"') { inQ = !inQ; }
+        else if (c === ',' && !inQ) { row.push(val.trim()); val = ''; }
+        else if ((c === '\r' || c === '\n') && !inQ) {
+          if (c === '\r' && n === '\n') i++;
+          row.push(val.trim()); rows.push(row); row = []; val = '';
+        } else { val += c; }
+      }
+      if (val || row.length) { row.push(val.trim()); rows.push(row); }
+      return rows;
+    }
+
+    async function tryLiveSync() {
+      const status = document.getElementById('statusText');
+      status.innerText = "⏳ Google Sheet ਤੋਂ ਲਾਈਵ ਡਾਟਾ ਲਿਆਂਦਾ ਜਾ ਰਿਹਾ ਹੈ...";
+      try {
+        for (const key of Object.keys(sheetsData)) {
+          const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(key)}`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error('Network blocked');
+          const parsed = parseCSV(await res.text());
+          let hIdx = parsed.findIndex(r => (r[0] || '').toLowerCase().includes('point no'));
+          if (hIdx === -1) hIdx = 0;
+          sheetsData[key].headers = parsed[hIdx].filter((h, i) => h !== '' || i < 7);
+          sheetsData[key].rows = parsed.slice(hIdx + 1).filter(r => r.some(cell => cell !== ''));
+        }
+        buildColumnCheckboxes();
+        status.innerText = "✅ ਲਾਈਵ Google Sheet ਸਿੰਕ ਸਫ਼ਲ! ਹੁਣ ਤੁਸੀਂ ਤਾਜ਼ਾ ਡਾਟਾ ਦੇਖ ਰਹੇ ਹੋ।";
+      } catch (e) {
+        status.innerText = "ℹ️ ਇਸ Viewer ਵਿੱਚ ਲਾਈਵ ਸਿੰਕ ਬਲੌਕ ਹੈ—ਇਸ ਲਈ ਬਿਲਟ-ਇਨ ਡਾਟਾ ਦਿਖਾਇਆ ਜਾ ਰਿਹਾ ਹੈ।";
+      }
+    }
+
+    populateSheetDropdown();
+  </script>
+</body>
+</html>

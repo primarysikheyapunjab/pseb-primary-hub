@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="pa">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#075e54" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>PSEB ਅਧਿਆਪਕ AI ਸਹਾਇਕ (V7)</title>
+  <style>
+    :root {
+      --header-bg: #075e54;
+      --header-text: #ffffff;
+      --chat-bg: #efeae2;
+      --chat-pattern: radial-gradient(rgba(7,94,84,0.055) 1px, transparent 1px);
+      --bot-bubble: #ffffff;
+      --bot-text: #111b21;
+      --user-bubble: #d9fdd3;
+      --user-text: #111b21;
+      --composer-bg: #f0f2f5;
+      --nav-bg: #ffffff;
+      --nav-text: #54656f;
+      --input-bg: #ffffff;
+      --accent: #008069;
+      --accent-soft: #e7f6f2;
+      --border: #d9e0dc;
+      --muted: #667781;
+      --danger: #b42318;
+      --danger-soft: #fef3f2;
+      --success: #067647;
+      --success-soft: #ecfdf3;
+      --gold: #b45309;
+      --gold-soft: #fef3c7;
+      --bubble-radius: 18px;
+      --fs-body: clamp(18.5px, 2.4vw, 20.5px);
+      --fs-title: clamp(19px, 2.5vw, 23px);
+      --fs-btn: clamp(14.5px, 1.8vw, 16.5px);
+      --touch: 50px;
+    }
+
+    body[data-theme="gemini"] {
+      --header-bg: #ffffff;
+      --header-text: #1f1f1f;
+      --chat-bg: #f8fafd;
+      --chat-pattern: none;
+      --bot-bubble: #eef3fb;
+      --bot-text: #1f1f1f;
+      --user-bubble: #d3e3fd;
+      --user-text: #041e49;
+      --composer-bg: #ffffff;
+      --nav-bg: #ffffff;
+      --nav-text: #5f6368;
+      --input-bg: #eef3fb;
+      --accent: #1a73e8;
+      --accent-soft: #e8f0fe;
+      --border: #dde3ea;
+      --muted: #5f6368;
+      --bubble-radius: 22px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
+      font-family: "Noto Sans Gurmukhi", "Raavi", "Nirmala UI", system-ui, -apple-system, sans-serif;
+      background: var(--chat-bg); color: var(--bot-text);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .app {
+      display: flex; height: 100dvh; width: 100%;
+      position: relative; overflow: hidden;
+    }
+
+    /* Collapsible / Adaptive Sidebar */
+    .sidebar {
+      position: fixed; top: 0; left: 0; height: 100dvh;
+      width: min(320px, 86vw);
+      background: #ffffff; color: #1c2824;
+      border-right: 1px solid var(--border);
+      box-shadow: 6px 0 28px rgba(0,0,0,0.18);
+      z-index: 60; display: flex; flex-direction: column;
+      transform: translateX(-100%);
+      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .sidebar.open { transform: translateX(0); }
+
+    .backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.42);
+      z-index: 50; opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
+    }
+    .backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .side-head {
+      background: #075e54; color: #fff; padding: 18px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    body[data-theme="gemini"] .side-head {
+      background: #eef3fb; color: #1f1f1f; border-bottom: 1px solid var(--border);
+    }
+
+    .side-scroll {
+      flex: 1; overflow-y: auto; padding: 14px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+
+    .user-card {
+      border: 1px solid var(--border); border-radius: 16px; padding: 14px;
+      background: #f5f9f7; font-size: 15px; line-height: 1.5;
+    }
+
+    .tree-group {
+      border: 1px solid #e2e8e5; border-radius: 16px;
+      background: #fbfdfc; overflow: hidden;
+    }
+    .tree-group summary {
+      padding: 13px 14px; font-weight: 800; font-size: 15.5px; cursor: pointer;
+      list-style: none; display: flex; align-items: center; justify-content: space-between;
+    }
+    .tree-group summary::-webkit-details-marker { display: none; }
+    .tree-group summary::after { content: "▾"; opacity: 0.6; font-size: 14px; }
+    .tree-group[open] summary::after { content: "▴"; }
+    .tree-items { padding: 0 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+
+    .side-btn {
+      width: 100%; border: 1px solid #dce3df; background: #fff; color: #1c2824;
+      border-radius: 12px; padding: 12px 13px; font-size: 15px; font-weight: 700;
+      text-align: left; cursor: pointer; font-family: inherit;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      min-height: 46px;
+    }
+    .side-btn:active { transform: scale(0.985); }
+    .side-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .theme-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* Main Column */
+    .main {
+      flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100dvh;
+      background-color: var(--chat-bg); background-image: var(--chat-pattern);
+      background-size: 24px 24px;
+    }
+
+    /* Native Android App Bar */
+    header {
+      background: var(--header-bg); color: var(--header-text);
+      padding: 10px 12px; min-height: 64px;
+      display: flex; align-items: center; gap: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      z-index: 10; flex-shrink: 0;
+    }
+    body[data-theme="gemini"] header {
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .menu-btn {
+      width: 44px; height: 44px; border-radius: 50%; border: none;
+      background: transparent; color: var(--header-text); font-size: 24px;
+      cursor: pointer; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .menu-btn:active { background: rgba(128,128,128,0.18); }
+
+    .avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: #e0a732; color: #1c1917;
+      font-weight: 900; font-size: 21px;
+      display: grid; place-items: center; flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    .title-wrap { min-width: 0; flex: 1; }
+    .title {
+      font-size: var(--fs-title); font-weight: 800; line-height: 1.2;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .subtitle {
+      font-size: 13px; opacity: 0.9; font-weight: 600;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .online-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #4ade80; display: inline-block;
+    }
+
+    /* Device mode pill (subtle info on wide panels) */
+    .device-badge {
+      display: none; font-size: 12px; font-weight: 700;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(255,255,255,0.16); color: inherit;
+    }
+
+    /* Messages Canvas */
+    #messages {
+      flex: 1; overflow-y: auto; padding: 14px 12px 14px;
+      display: flex; flex-direction: column; gap: 14px;
+      max-width: 960px; width: 100%; margin: 0 auto;
+      scroll-behavior: smooth;
+    }
+    #messages > .msg:first-child { margin-top: auto; }
+
+    .msg {
+      max-width: 88%; padding: 14px 17px;
+      border-radius: var(--bubble-radius);
+      font-size: var(--fs-body); font-weight: 600; line-height: 1.62;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      word-wrap: break-word;
+    }
+    .msg.bot {
+      align-self: flex-start; background: var(--bot-bubble);
+      color: var(--bot-text); border-top-left-radius: 5px;
+    }
+    .msg.user {
+      align-self: flex-end; background: var(--user-bubble);
+      color: var(--user-text); border-top-right-radius: 5px;
+    }
+
+    .msg-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-top: 9px; font-size: 12px; font-weight: 600; color: var(--muted);
+    }
+    .msg-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .mini-btn {
+      border: 1px solid var(--border); background: #ffffff;
+      color: var(--bot-text); border-radius: 10px; padding: 5px 11px;
+      font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit;
+    }
+    .mini-btn.warn { color: var(--danger); border-color: #f0c2bc; background: var(--danger-soft); }
+    .mini-btn.ok { color: var(--success); border-color: #a6f4c5; background: var(--success-soft); }
+
+    /* Listening Bar */
+    .listening-bar {
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--danger-soft); color: var(--danger);
+      border-top: 1px solid #fecdca;
+      padding: 10px 14px; font-size: 14.5px; font-weight: 800; flex-shrink: 0;
+    }
+    .listening-bar.show { display: flex; }
+    .stop-send-btn {
+      border: none; background: var(--danger); color: #fff;
+      border-radius: 999px; padding: 8px 16px; font-size: 14px; font-weight: 800;
+      cursor: pointer; font-family: inherit; white-space: nowrap;
+    }
+
+    /* Native App Composer */
+    .composer-wrap {
+      background: var(--composer-bg);
+      padding: 8px 10px;
+      border-top: 1px solid rgba(0,0,0,0.06);
+      flex-shrink: 0;
+    }
+    .composer {
+      max-width: 960px; margin: 0 auto;
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    #userInput {
+      flex: 1; border: 1px solid var(--border); border-radius: 999px;
+      padding: 13px 18px; min-height: var(--touch);
+      font-size: var(--fs-body); font-weight: 600;
+      font-family: inherit; outline: none;
+      background: var(--input-bg); color: var(--bot-text); min-width: 0;
+    }
+    #userInput:focus { border-color: var(--accent); }
+
+    .round-btn {
+      width: var(--touch); height: var(--touch); border-radius: 50%; border: none;
+      display: grid; place-items: center; font-size: 22px;
+      cursor: pointer; flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    .round-btn:active { transform: scale(0.93); }
+    #micBtn { background: #e6f2ed; color: #075e54; border: 1px solid #b8d8cc; }
+    #micBtn.listening { background: var(--danger); color: #fff; border-color: var(--danger); animation: pulse 1.1s infinite; }
+    #sendBtn { background: var(--accent); color: #fff; }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(180,35,24,0.45); }
+      70% { box-shadow: 0 0 0 12px rgba(180,35,24,0); }
+      100% { box-shadow: 0 0 0 0 rgba(180,35,24,0); }
+    }
+
+    /* Native Android Bottom Navigation Bar (Mobile & Tablet only) */
+    .bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--nav-bg);
+      border-top: 1px solid var(--border);
+      padding: 8px 4px max(16px, env(safe-area-inset-bottom));
+      min-height: 70px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+    .bnav-btn {
+      border: none; background: transparent; color: var(--nav-text);
+      font-family: inherit; font-size: 12px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 5px 2px; border-radius: 14px; cursor: pointer;
+    }
+    .bnav-icon {
+      font-size: 20px; width: 42px; height: 28px;
+      display: grid; place-items: center; border-radius: 999px;
+      transition: background 0.15s;
+    }
+    .bnav-btn.active { color: var(--accent); }
+    .bnav-btn.active .bnav-icon { background: var(--accent-soft); }
+
+    /* Modals (Bottom-sheet feel on mobile, centered dialog on PC/Panel) */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(12,26,20,0.52);
+      display: none; align-items: flex-end; justify-content: center;
+      padding: 0; z-index: 90;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #fff; border-radius: 22px 22px 0 0;
+      width: 100%; max-height: 92dvh; overflow-y: auto;
+      padding: 18px 18px calc(18px + env(safe-area-inset-bottom));
+      box-shadow: 0 -6px 32px rgba(0,0,0,0.22); color: #1c2824;
+    }
+    .modal h3 { margin: 0 0 8px; font-size: 19px; color: #075e54; }
+    .modal p.sub { margin: 0 0 12px; font-size: 14px; color: var(--muted); line-height: 1.5; }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 5px; }
+    .field input, .field textarea {
+      width: 100%; border: 1.5px solid var(--border); border-radius: 12px;
+      padding: 12px 13px; font-size: 16px; font-family: inherit; background: #fbfdfc;
+    }
+    .field textarea { min-height: 82px; resize: vertical; }
+
+    .check-row {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 14.5px; font-weight: 700; margin: 8px 0 12px;
+    }
+    .check-row input { width: 20px; height: 20px; }
+
+    .tabs-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tab-pill {
+      flex: 1; border: 1.5px solid var(--border); background: #f4f6f5; color: #1c2824;
+      border-radius: 12px; padding: 10px 8px; font-size: 14px; font-weight: 800;
+      cursor: pointer; font-family: inherit;
+    }
+    .tab-pill.active { background: #075e54; color: #fff; border-color: #075e54; }
+
+    .auth-note {
+      background: #f0f9f5; border: 1px solid #b8decb; color: #0f4c36;
+      border-radius: 12px; padding: 10px 12px; font-size: 13.5px; line-height: 1.5; margin-bottom: 12px;
+    }
+
+    .bio-btn {
+      width: 100%; border: 1.5px solid #075e54; background: #e7f6f2; color: #075e54;
+      border-radius: 14px; padding: 13px; font-size: 16px; font-weight: 800;
+      cursor: pointer; font-family: inherit; display: flex; align-items: center;
+      justify-content: center; gap: 8px; margin-top: 10px;
+    }
+
+    .otp-row { display: flex; gap: 8px; align-items: center; }
+    .otp-row input { flex: 1; letter-spacing: 3px; font-weight: 800; text-align: center; }
+
+    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+    .btn-primary {
+      background: #075e54; color: #fff; border: none; border-radius: 12px;
+      padding: 12px 18px; font-size: 15px; font-weight: 800; cursor: pointer; font-family: inherit;
+    }
+    .btn-secondary {
+      background: #edf1ef; color: #1c2824; border: none; border-radius: 12px;
+      padding: 12px 16px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit;
+    }
+
+    .record-card {
+      border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+      font-size: 14.5px; background: #fbfdfc; line-height: 1.55; margin-bottom: 10px;
+    }
+    .record-card.priority { border-left: 5px solid #d49a2a; background: #fffdf6; }
+    .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
+    .badge.pending { background: var(--gold-soft); color: var(--gold); }
+    .badge.approved { background: var(--success-soft); color: var(--success); }
+    .badge.rejected { background: var(--danger-soft); color: var(--danger); }
+
+    /* Laptop / Desktop / MacBook (900px – 1399px) */
+    @media (min-width: 900px) {
+      .sidebar {
+        position: static; transform: translateX(0); box-shadow: none;
+        width: 300px; flex-shrink: 0;
+      }
+      .sidebar.desktop-hidden { display: none; }
+      .backdrop { display: none !important; }
+      .bottom-nav { display: none; }
+      .device-badge { display: inline-flex; }
+      .msg { max-width: 72%; }
+      .modal-backdrop { align-items: center; padding: 18px; }
+      .modal { border-radius: 20px; width: min(500px, 100%); padding: 20px; }
+      .composer-wrap { padding: 12px 16px; }
+    }
+
+    /* Classroom Interactive Smart Panel / Large TV (>= 1400px) */
+    @media (min-width: 1400px) {
+      :root {
+        --fs-body: 21px;
+        --fs-title: 24px;
+        --touch: 60px;
+      }
+      .sidebar { width: 350px; }
+      header { min-height: 76px; padding: 12px 20px; }
+      .avatar { width: 52px; height: 52px; font-size: 26px; }
+      #messages { max-width: 1120px; gap: 18px; padding: 20px; }
+      .msg { padding: 16px 20px; max-width: 74%; }
+      .composer { max-width: 1120px; }
+      .round-btn { font-size: 26px; }
+    }
+
+    /* Compact mobile landscape */
+    @media (orientation: landscape) and (max-height: 520px) {
+      header { min-height: 52px; padding: 6px 12px; }
+      .bottom-nav { display: none; }
+      .msg { padding: 10px 14px; }
+    }
+  </style>
+</head>
+<body data-theme="whatsapp">
+
+  <div class="app">
+    <div id="backdrop" class="backdrop"></div>
+
+    <!-- Side Drawer (Desktop persistent rail / Mobile slide-out drawer) -->
+    <aside id="sidebar" class="sidebar">
+      <div class="side-head">
+        <div>
+          <div style="font-weight:800;font-size:18px;">ਮੀਨੂ</div>
+          <div style="font-size:12px;opacity:0.88;">ਸਵਾਈਪ ਜਾਂ ☰ ਨਾਲ ਲੁਕਾਓ</div>
+        </div>
+        <button id="closeSideBtn" style="border:none;background:rgba(255,255,255,0.2);color:inherit;border-radius:10px;padding:6px 11px;font-size:16px;font-weight:800;cursor:pointer;">✕</button>
+      </div>
+
+      <div class="side-scroll">
+        <div class="user-card">
+          <div id="userInfoText"></div>
+          <button id="openAuthBtn" class="side-btn" style="margin-top:10px;justify-content:center;background:#075e54;color:#fff;border-color:#075e54;">🔑 ਲੌਗਇਨ / ਰਜਿਸਟਰ</button>
+          <button id="myInboxBtn" class="side-btn" style="margin-top:8px;display:none;"><span>📬 ਮੇਰਾ ਇਨਬਾਕਸ</span><span id="myInboxCount">0</span></button>
+          <button id="logoutBtn" class="side-btn" style="margin-top:8px;display:none;color:#b42318;">🚪 ਲੌਗਆਊਟ</button>
+        </div>
+
+        <details class="tree-group" open>
+          <summary>🎨 ਡਿਜ਼ਾਈਨ</summary>
+          <div class="tree-items">
+            <div class="theme-row">
+              <button id="themeWhatsApp" class="side-btn active" style="justify-content:center;">WhatsApp</button>
+              <button id="themeGemini" class="side-btn" style="justify-content:center;">Gemini</button>
+            </div>
+          </div>
+        </details>
+
+        <details class="tree-group">
+          <summary>🔊 ਆਵਾਜ਼ ਅਤੇ ਫੋਂਟ</summary>
+          <div class="tree-items">
+            <button id="ttsToggle" class="side-btn active">🔊 ਬੋਲ ਕੇ ਜਵਾਬ: ਚਾਲੂ</button>
+            <button id="fontPlus" class="side-btn">🔤 ਅੱਖਰ ਵੱਡੇ (+)</button>
+            <button id="fontMinus" class="side-btn">🔡 ਅੱਖਰ ਛੋਟੇ (-)</button>
+          </div>
+        </details>
+
+        <details class="tree-group">
+          <summary>📋 ਫੀਡਬੈਕ (Admin)</summary>
+          <div class="tree-items">
+            <button class="side-btn" id="openAdminFb"><span>🌟 ਪਰਸਨਲਾਈਜ਼ਡ / ਜਨਰਲ</span><span id="adminTotalCount">0</span></button>
+            <button class="side-btn" id="openNewFb">📎 ਨਵੀਂ ਫੀਡਬੈਕ ਭੇਜੋ</button>
+          </div>
+        </details>
+      </div>
+    </aside>
+
+    <!-- Main Screen -->
+    <section class="main">
+      <header>
+        <button id="menuBtn" class="menu-btn" title="ਮੀਨੂ">☰</button>
+        <div class="avatar">ਪ</div>
+        <div class="title-wrap">
+          <div class="title">PSEB ਅਧਿਆਪਕ AI ਸਹਾਇਕ</div>
+          <div class="subtitle"><span class="online-dot"></span> ਆਨਲਾਈਨ</div>
+        </div>
+        <div id="deviceBadge" class="device-badge"></div>
+      </header>
+
+      <div id="messages"></div>
+
+      <div id="listeningBar" class="listening-bar">
+        <span>🎙️ ਸੁਣ ਰਿਹਾ ਹਾਂ... ਆਰਾਮ ਨਾਲ ਬੋਲੋ</span>
+        <button id="stopSendBtn" class="stop-send-btn">⏹ ਬੰਦ ਕਰੋ ਤੇ ਭੇਜੋ</button>
+      </div>
+
+      <div class="composer-wrap">
+        <div class="composer">
+          <button id="micBtn" class="round-btn" title="ਬੋਲੋ / ਬੰਦ ਕਰੋ">🎤</button>
+          <input id="userInput" type="text" placeholder="ਸਵਾਲ ਲਿਖੋ ਜਾਂ 🎤 ਦਬਾਓ..." autocomplete="off" />
+          <button id="sendBtn" class="round-btn" title="ਭੇਜੋ">➤</button>
+        </div>
+      </div>
+
+      <!-- Native Android Bottom Navigation (auto-hidden on Desktop/Panel) -->
+      <nav class="bottom-nav">
+        <button class="bnav-btn active" id="bnavChat">
+          <span class="bnav-icon">💬</span><span>ਚੈਟ</span>
+        </button>
+        <button class="bnav-btn" id="bnavInbox">
+          <span class="bnav-icon">📬</span><span>ਇਨਬਾਕਸ</span>
+        </button>
+        <button class="bnav-btn" id="bnavAuth">
+          <span class="bnav-icon">🔑</span><span>ਖਾਤਾ</span>
+        </button>
+        <button class="bnav-btn" id="bnavMenu">
+          <span class="bnav-icon">☰</span><span>ਮੀਨੂ</span>
+        </button>
+      </nav>
+    </section>
+  </div>
+
+  <!-- Auth Modal (Mobile/Email + OTP + Password + Remember Me + Fingerprint) -->
+  <div id="authModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>🔑 ਲੌਗਇਨ / ਰਜਿਸਟਰ</h3>
+      <div class="auth-note">
+        ਆਪਣੇ ਡਾਟੇ ਨੂੰ ਪਰਸਨਲਾਈਜ਼ ਕਰਨ ਅਤੇ ਆਪਣੀ ਫੀਡਬੈਕ 'ਤੇ ਹੋਈ ਕਾਰਵਾਈ ਨੂੰ ਦੁਬਾਰਾ ਚੈੱਕ ਕਰਨ ਲਈ ਸਾਡੇ ਨਾਲ ਜੁੜੋ—<strong>ਲੌਗਇਨ ਕਰੋ ਜਾਂ ਰਜਿਸਟਰ ਕਰੋ</strong>।
+      </div>
+
+      <div class="tabs-bar">
+        <button id="authTabLogin" class="tab-pill active">ਲੌਗਇਨ</button>
+        <button id="authTabRegister" class="tab-pill">ਨਵਾਂ ਰਜਿਸਟਰ</button>
+      </div>
+
+      <div class="tabs-bar">
+        <button id="methodEmail" class="tab-pill active">📧 ਈਮੇਲ</button>
+        <button id="methodMobile" class="tab-pill">📱 ਮੋਬਾਈਲ</button>
+      </div>
+
+      <div class="field" id="nameField" style="display:none;">
+        <label>ਤੁਹਾਡਾ ਨਾਮ</label>
+        <input id="authName" type="text" placeholder="ਉਦਾ: ਗੁਰਵਿੰਦਰ ਸਿੰਘ" />
+      </div>
+
+      <div class="field">
+        <label id="idLabel">ਈਮੇਲ ਆਈਡੀ</label>
+        <input id="authId" type="email" placeholder="name@gmail.com" autocomplete="username" />
+      </div>
+
+      <div class="field">
+        <label>ਪਾਸਵਰਡ (ਜਾਂ OTP ਵਰਤੋ)</label>
+        <input id="authPass" type="password" placeholder="ਪਾਸਵਰਡ ਭਰੋ" autocomplete="current-password" />
+      </div>
+
+      <div class="field">
+        <label>OTP ਵੈਰੀਫਿਕੇਸ਼ਨ (ਡੈਮੋ)</label>
+        <div class="otp-row">
+          <button id="sendOtpBtn" class="btn-secondary" style="white-space:nowrap;">OTP ਭੇਜੋ</button>
+          <input id="otpInput" type="text" maxlength="6" placeholder="••••••" />
+        </div>
+        <div id="otpHint" style="font-size:13px;color:#067647;margin-top:4px;font-weight:700;"></div>
+      </div>
+
+      <label class="check-row">
+        <input id="rememberMe" type="checkbox" checked />
+        <span>ਪਾਸਵਰਡ/ਲੌਗਇਨ ਸੇਵ ਰੱਖੋ (ਦੁਬਾਰਾ ਨਾ ਭਰਨਾ ਪਵੇ)</span>
+      </label>
+
+      <button id="authSubmitBtn" class="btn-primary" style="width:100%;padding:13px;font-size:16px;">ਲੌਗਇਨ ਕਰੋ</button>
+
+      <button id="bioLoginBtn" class="bio-btn">
+        <span>👆 ਫਿੰਗਰਪ੍ਰਿੰਟ / ਟੱਚ ਲੌਗਇਨ</span>
+      </button>
+
+      <div class="modal-footer">
+        <button id="authCancel" class="btn-secondary">ਬੰਦ ਕਰੋ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feedback Modal -->
+  <div id="fbModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>⚠️ ਫੀਡਬੈਕ / ਸੁਝਾਅ ਭੇਜੋ</h3>
+      <p class="sub" id="fbModeHint"></p>
+      <div class="field">
+        <label>ਸਵਾਲ</label>
+        <input id="fbQuestion" type="text" />
+      </div>
+      <div class="field">
+        <label>ਤੁਹਾਡੀ ਫੀਡਬੈਕ ਜਾਂ ਮੰਗ *</label>
+        <textarea id="fbText" placeholder="ਦੱਸੋ ਕੀ ਗਲਤ ਹੈ ਜਾਂ ਤੁਹਾਨੂੰ ਕੀ ਚਾਹੀਦਾ ਹੈ..."></textarea>
+      </div>
+      <div class="field">
+        <label>ਫਾਈਲ (ਆਪਸ਼ਨਲ — PDF / ਫੋਟੋ / Doc)</label>
+        <input id="fbFile" type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" />
+      </div>
+      <div class="modal-footer">
+        <button id="fbCancel" class="btn-secondary">ਰੱਦ ਕਰੋ</button>
+        <button id="fbSubmit" class="btn-primary">ਭੇਜੋ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Inbox Modal -->
+  <div id="inboxModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>📬 ਮੇਰਾ ਇਨਬਾਕਸ</h3>
+      <p class="sub" id="inboxSub"></p>
+      <div id="inboxBody"></div>
+      <div class="modal-footer">
+        <button id="inboxClose" class="btn-primary">ਬੰਦ ਕਰੋ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Two-Bucket Modal -->
+  <div id="adminModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>📋 ਐਡਮਿਨ ਫੀਡਬੈਕ ਪੈਨਲ</h3>
+      <p class="sub"><strong>ਪਰਸਨਲਾਈਜ਼ਡ</strong> (ਲੌਗਇਨ ਕੀਤੇ ਯੂਜ਼ਰ) ਨੂੰ ਪਹਿਲ ਦਿੱਤੀ ਜਾਂਦੀ ਹੈ। ਲਾਈਵ ਹੋਣ 'ਤੇ ਇਹੀ ਡਾਟਾ <strong>PSEB_AI_CHATBOT_BACKEND</strong> ਸ਼ੀਟ ਵਿੱਚ ਜਾਵੇਗਾ।</p>
+      <div class="tabs-bar">
+        <button id="tabPersonal" class="tab-pill active">🌟 ਪਰਸਨਲਾਈਜ਼ਡ (<span id="pCount">0</span>)</button>
+        <button id="tabGeneral" class="tab-pill">👤 ਜਨਰਲ (<span id="gCount">0</span>)</button>
+      </div>
+      <div id="adminBody"></div>
+      <div class="modal-footer">
+        <button id="adminClose" class="btn-primary">ਬੰਦ ਕਰੋ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE = {
+      fb: "pseb_v7_feedback",
+      user: "pseb_v7_active_user",
+      accounts: "pseb_v7_accounts",
+      remembered: "pseb_v7_remembered",
+      bioEnabled: "pseb_v7_bio_user",
+      cnt: "pseb_v7_cnt",
+      theme: "pseb_v7_theme",
+      fsize: "pseb_v7_fsize"
+    };
+
+    const QNA_DATA = [
+      { keywords: ["ਲੇਖਕ", "ਕਵੀ", "ਜੋਗਾ", "author", "writer"], matchAny: ["ਹਿੰਦੁਸਤਾਨ", "ਕਵਿਤਾ", "ਪਾਠ 1", "ਲੇਖਕ", "ਕਵੀ"], answer: "ਕਵਿਤਾ 'ਮੇਰਾ ਹਿੰਦੁਸਤਾਨ' ਦੇ ਲੇਖਕ ਪ੍ਰੋ. ਜੋਗਾ ਸਿੰਘ ਹਨ।", audioUrl: "" },
+      { keywords: ["ਸਫ਼ਾ", "ਸਫਾ", "ਪੇਜ", "page"], matchAny: ["ਹਿੰਦੁਸਤਾਨ", "ਪਾਠ 1", "ਸਫ਼ਾ", "ਸਫਾ", "ਪੇਜ"], answer: "ਪਾਠ 'ਮੇਰਾ ਹਿੰਦੁਸਤਾਨ' ਪਾਠ-ਪੁਸਤਕ ਦੇ ਸਫ਼ਾ ਨੰਬਰ 1 ਤੋਂ 6 ਤੱਕ ਹੈ।", audioUrl: "" },
+      { keywords: ["ਰਾਜ", "ut", "ਕੇਂਦਰ ਸ਼ਾਸਿਤ", "28", "29", "ਸੂਬੇ"], matchAny: ["ਰਾਜ", "ut", "ਭਾਰਤ", "ਹਿੰਦੁਸਤਾਨ"], answer: "ਭਾਰਤ ਵਿੱਚ ਕੁੱਲ 28 ਰਾਜ ਅਤੇ 8 ਕੇਂਦਰ ਸ਼ਾਸਿਤ ਪ੍ਰਦੇਸ਼ (UT) ਹਨ।", audioUrl: "" },
+      { keywords: ["ਸ਼ਾਨ", "ਦੇਸਾਂ", "ਪਰਦੇਸਾਂ"], matchAny: ["ਸ਼ਾਨ", "ਦੇਸਾਂ", "ਪਰਦੇਸਾਂ"], answer: "ਦੇਸਾਂ-ਪਰਦੇਸਾਂ ਵਿੱਚ ਹਿੰਦੁਸਤਾਨ ਦੀ ਸ਼ਾਨ ਬਹੁਤ ਉੱਚੀ ਹੈ।", audioUrl: "" }
+    ];
+
+    let ttsEnabled = true;
+    let currentAudio = null;
+    let userWantsListening = false;
+    let finalTranscript = "";
+    let recognition = null;
+    let adminTab = "personalized";
+    let authMode = "login";
+    let authMethod = "email";
+    let generatedDemoOtp = "";
+
+    const sidebar = document.getElementById("sidebar");
+    const backdrop = document.getElementById("backdrop");
+    const messagesEl = document.getElementById("messages");
+    const userInput = document.getElementById("userInput");
+    const micBtn = document.getElementById("micBtn");
+    const sendBtn = document.getElementById("sendBtn");
+    const stopSendBtn = document.getElementById("stopSendBtn");
+    const listeningBar = document.getElementById("listeningBar");
+    const ttsToggle = document.getElementById("ttsToggle");
+
+    const loadJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(d)); } catch { return d; } };
+    const saveJSON = (k, v) => { localStorage.setItem(k, JSON.stringify(v)); updateCounts(); };
+    const getUser = () => loadJSON(STORAGE.user, null);
+    const nextId = () => {
+      const n = Number(localStorage.getItem(STORAGE.cnt) || "100") + 1;
+      localStorage.setItem(STORAGE.cnt, String(n));
+      return "FB-" + n;
+    };
+
+    function updateDeviceBadge() {
+      const w = window.innerWidth;
+      const el = document.getElementById("deviceBadge");
+      if (w >= 1400) el.textContent = "📺 ਸਮਾਰਟ ਪੈਨਲ";
+      else if (w >= 900) el.textContent = "💻 ਡੈਸਕਟਾਪ / ਲੈਪਟਾਪ";
+      else el.textContent = "📱 ਮੋਬਾਈਲ ਐਪ";
+    }
+    window.addEventListener("resize", updateDeviceBadge);
+    updateDeviceBadge();
+
+    function updateCounts() {
+      const list = loadJSON(STORAGE.fb, []);
+      document.getElementById("adminTotalCount").textContent = list.length;
+      document.getElementById("pCount").textContent = list.filter(x => x.bucket === "personalized").length;
+      document.getElementById("gCount").textContent = list.filter(x => x.bucket === "general").length;
+      const u = getUser();
+      document.getElementById("myInboxCount").textContent = u ? list.filter(x => x.userId === u.id).length : 0;
+    }
+
+    function renderUserCard() {
+      const u = getUser();
+      const info = document.getElementById("userInfoText");
+      const openAuth = document.getElementById("openAuthBtn");
+      const inboxBtn = document.getElementById("myInboxBtn");
+      const logoutBtn = document.getElementById("logoutBtn");
+      if (u) {
+        info.innerHTML = `<strong>🌟 ${u.name || "ਅਧਿਆਪਕ"}</strong><br><small>${u.id}</small>`;
+        openAuth.style.display = "none";
+        inboxBtn.style.display = "flex";
+        logoutBtn.style.display = "flex";
+      } else {
+        info.innerHTML = `<strong>👤 ਗੈਸਟ ਮੋਡ</strong><br><small>ਆਪਣੀ ਫੀਡਬੈਕ ਟਰੈਕ ਕਰਨ ਲਈ ਲੌਗਇਨ ਜਾਂ ਰਜਿਸਟਰ ਕਰੋ।</small>`;
+        openAuth.style.display = "flex";
+        inboxBtn.style.display = "none";
+        logoutBtn.style.display = "none";
+      }
+      updateCounts();
+    }
+
+    // Adaptive Sidebar
+    function isDesktop() { return window.innerWidth >= 900; }
+    function openSidebar() { if (isDesktop()) sidebar.classList.remove("desktop-hidden"); else { sidebar.classList.add("open"); backdrop.classList.add("open"); } }
+    function closeSidebar() { if (isDesktop()) sidebar.classList.add("desktop-hidden"); else { sidebar.classList.remove("open"); backdrop.classList.remove("open"); } }
+    document.getElementById("menuBtn").onclick = () => { if (isDesktop()) sidebar.classList.toggle("desktop-hidden"); else if (sidebar.classList.contains("open")) closeSidebar(); else openSidebar(); };
+    document.getElementById("closeSideBtn").onclick = closeSidebar;
+    backdrop.onclick = closeSidebar;
+
+    // Mobile Bottom Nav actions
+    document.getElementById("bnavChat").onclick = () => { closeSidebar(); document.getElementById("bnavChat").classList.add("active"); };
+    document.getElementById("bnavInbox").onclick = () => {
+      const u = getUser();
+      if (u) document.getElementById("myInboxBtn").click();
+      else document.getElementById("openAuthBtn").click();
+    };
+    document.getElementById("bnavAuth").onclick = () => document.getElementById("openAuthBtn").click();
+    document.getElementById("bnavMenu").onclick = () => openSidebar();
+
+    // Touch swipe left-edge to open sidebar
+    let sx = 0;
+    document.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
+    document.addEventListener("touchend", e => {
+      const dx = e.changedTouches[0].clientX - sx;
+      if (sx < 40 && dx > 65) openSidebar();
+      else if (sidebar.classList.contains("open") && dx < -65) closeSidebar();
+    }, { passive: true });
+
+    // Theme & Font
+    function setTheme(name) {
+      document.body.dataset.theme = name;
+      localStorage.setItem(STORAGE.theme, name);
+      document.getElementById("themeWhatsApp").classList.toggle("active", name === "whatsapp");
+      document.getElementById("themeGemini").classList.toggle("active", name === "gemini");
+    }
+    document.getElementById("themeWhatsApp").onclick = () => { setTheme("whatsapp"); if (!isDesktop()) closeSidebar(); };
+    document.getElementById("themeGemini").onclick = () => { setTheme("gemini"); if (!isDesktop()) closeSidebar(); };
+
+    let fontScale = Number(localStorage.getItem(STORAGE.fsize) || "0");
+    function applyFontScale(delta) {
+      fontScale = Math.min(4, Math.max(-2, delta));
+      localStorage.setItem(STORAGE.fsize, String(fontScale));
+      document.documentElement.style.setProperty("--fs-body", `calc(clamp(18.5px, 2.4vw, 20.5px) + ${fontScale}px)`);
+    }
+    document.getElementById("fontPlus").onclick = () => applyFontScale(fontScale + 1.5);
+    document.getElementById("fontMinus").onclick = () => applyFontScale(fontScale - 1.5);
+
+    // Zero-API-Cost Audio
+    function stopAudio() { if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; currentAudio = null; } if ("speechSynthesis" in window) window.speechSynthesis.cancel(); }
+    function pickVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const vs = window.speechSynthesis.getVoices();
+      return vs.find(v => v.lang.toLowerCase() === "pa-in") || vs.find(v => v.lang.toLowerCase().startsWith("pa")) || vs.find(v => v.lang.toLowerCase() === "hi-in") || null;
+    }
+    if ("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = pickVoice;
+    function speak(text, url = "", force = false) {
+      if (!force && !ttsEnabled) return;
+      stopAudio();
+      if (url) { currentAudio = new Audio(url); currentAudio.play().catch(() => speakBrowser(text)); return; }
+      speakBrowser(text);
+    }
+    function speakBrowser(text) {
+      if (!("speechSynthesis" in window)) return;
+      const u = new SpeechSynthesisUtterance(text.replace(/<[^>]+>/g, ""));
+      const v = pickVoice();
+      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "pa-IN";
+      u.rate = 0.94; window.speechSynthesis.speak(u);
+    }
+    ttsToggle.onclick = () => {
+      ttsEnabled = !ttsEnabled;
+      ttsToggle.classList.toggle("active", ttsEnabled);
+      ttsToggle.textContent = ttsEnabled ? "🔊 ਬੋਲ ਕੇ ਜਵਾਬ: ਚਾਲੂ" : "🔇 ਬੋਲ ਕੇ ਜਵਾਬ: ਬੰਦ";
+      if (!ttsEnabled) stopAudio();
+    };
+
+    function timeNow() { return new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }); }
+    function addMsg(role, html, opts = {}) {
+      const div = document.createElement("div");
+      div.className = "msg " + role;
+      const body = document.createElement("div");
+      body.style.whiteSpace = "pre-wrap"; body.innerHTML = html;
+      div.appendChild(body);
+      const footer = document.createElement("div"); footer.className = "msg-footer";
+      const tools = document.createElement("div"); tools.className = "msg-tools";
+      if (role === "bot") {
+        const p = document.createElement("button"); p.className = "mini-btn"; p.textContent = "🔊 ਸੁਣੋ";
+        p.onclick = () => speak(html, opts.audioUrl || "", true); tools.appendChild(p);
+        if (!opts.noFb) {
+          const f = document.createElement("button"); f.className = "mini-btn warn";
+          f.textContent = opts.needFb ? "📝 ਫੀਡਬੈਕ ਦਿਓ" : "⚠️ ਗਲਤੀ?";
+          f.onclick = () => openFb(opts.userQ || ""); tools.appendChild(f);
+        }
+      }
+      const tm = document.createElement("span"); tm.textContent = timeNow();
+      footer.appendChild(tools); footer.appendChild(tm); div.appendChild(footer);
+      messagesEl.appendChild(div); messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function handleSend(override) {
+      const text = (override !== undefined ? override : userInput.value).trim();
+      if (!text) return;
+      userInput.value = ""; finalTranscript = "";
+      addMsg("user", text);
+      const q = text.toLowerCase();
+      let best = null, score = 0;
+      for (const item of QNA_DATA) {
+        let s = 0;
+        item.keywords.forEach(k => { if (q.includes(k.toLowerCase())) s += 2; });
+        item.matchAny.forEach(m => { if (q.includes(m.toLowerCase())) s += 1; });
+        if (s > score) { score = s; best = item; }
+      }
+      if (best && score >= 2) { addMsg("bot", best.answer, { audioUrl: best.audioUrl, userQ: text }); speak(best.answer, best.audioUrl); }
+      else {
+        const reply = "ਇਸ ਸਵਾਲ ਲਈ ਤੁਹਾਡੀ ਫੀਡਬੈਕ ਜਾਂ ਮੰਗ ਦੇ ਦਿਓ ਜੀ—ਅਸੀਂ ਜਲਦੀ ਹੀ ਇਸ 'ਤੇ ਕਾਰਵਾਈ ਕਰਾਂਗੇ।";
+        addMsg("bot", reply, { userQ: text, needFb: true }); speak(reply);
+      }
+    }
+
+    // Continuous Voice Mic
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    function createRec() {
+      const r = new SpeechRec();
+      r.lang = "pa-IN"; r.continuous = true; r.interimResults = true;
+      r.onresult = e => {
+        let interim = "";
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const t = e.results[i][0].transcript;
+          if (e.results[i].isFinal) finalTranscript += (finalTranscript ? " " : "") + t.trim();
+          else interim += t;
+        }
+        userInput.value = (finalTranscript + " " + interim).trim();
+      };
+      r.onerror = e => { if (e.error === "not-allowed") { userWantsListening = false; setMicUI(false); } };
+      r.onend = () => { if (userWantsListening) setTimeout(() => { if (userWantsListening) try { r.start(); } catch {} }, 180); else setMicUI(false); };
+      return r;
+    }
+    function setMicUI(on) { micBtn.classList.toggle("listening", on); micBtn.textContent = on ? "⏹" : "🎤"; listeningBar.classList.toggle("show", on); }
+    micBtn.onclick = () => {
+      if (userWantsListening) {
+        userWantsListening = false; setMicUI(false);
+        if (recognition) try { recognition.stop(); } catch {}
+        setTimeout(() => { const v = userInput.value.trim(); if (v) handleSend(v); }, 250);
+      } else {
+        if (!SpeechRec) { alert("ਕਿਰਪਾ ਕਰਕੇ Google Chrome ਵਰਤੋ।"); return; }
+        stopAudio(); finalTranscript = userInput.value.trim();
+        userWantsListening = true; setMicUI(true);
+        if (!recognition) recognition = createRec();
+        try { recognition.start(); } catch {}
+      }
+    };
+    stopSendBtn.onclick = () => micBtn.onclick();
+    sendBtn.onclick = () => userWantsListening ? micBtn.onclick() : handleSend();
+    userInput.addEventListener("keydown", e => { if (e.key === "Enter") sendBtn.onclick(); });
+
+    // Auth Modal
+    const authModal = document.getElementById("authModal");
+    function updateAuthUI() {
+      document.getElementById("authTabLogin").classList.toggle("active", authMode === "login");
+      document.getElementById("authTabRegister").classList.toggle("active", authMode === "register");
+      document.getElementById("nameField").style.display = authMode === "register" ? "block" : "none";
+      document.getElementById("authSubmitBtn").textContent = authMode === "register" ? "ਰਜਿਸਟਰ ਕਰੋ" : "ਲੌਗਇਨ ਕਰੋ";
+      document.getElementById("methodEmail").classList.toggle("active", authMethod === "email");
+      document.getElementById("methodMobile").classList.toggle("active", authMethod === "mobile");
+      const idEl = document.getElementById("authId");
+      document.getElementById("idLabel").textContent = authMethod === "email" ? "ਈਮੇਲ ਆਈਡੀ" : "ਮੋਬਾਈਲ ਨੰਬਰ";
+      idEl.type = authMethod === "email" ? "email" : "tel";
+      idEl.placeholder = authMethod === "email" ? "name@gmail.com" : "9876543210";
+    }
+    document.getElementById("authTabLogin").onclick = () => { authMode = "login"; updateAuthUI(); };
+    document.getElementById("authTabRegister").onclick = () => { authMode = "register"; updateAuthUI(); };
+    document.getElementById("methodEmail").onclick = () => { authMethod = "email"; updateAuthUI(); };
+    document.getElementById("methodMobile").onclick = () => { authMethod = "mobile"; updateAuthUI(); };
+
+    document.getElementById("openAuthBtn").onclick = () => {
+      if (!isDesktop()) closeSidebar();
+      const rem = loadJSON(STORAGE.remembered, null);
+      if (rem) { authMethod = rem.method || "email"; document.getElementById("authId").value = rem.id || ""; document.getElementById("authPass").value = rem.pass || ""; }
+      document.getElementById("otpHint").textContent = "";
+      document.getElementById("otpInput").value = "";
+      updateAuthUI();
+      authModal.classList.add("open");
+    };
+    document.getElementById("authCancel").onclick = () => authModal.classList.remove("open");
+
+    document.getElementById("sendOtpBtn").onclick = () => {
+      const id = document.getElementById("authId").value.trim();
+      if (!id) { alert("ਪਹਿਲਾਂ ਈਮੇਲ ਆਈਡੀ ਜਾਂ ਮੋਬਾਈਲ ਨੰਬਰ ਭਰੋ।"); return; }
+      generatedDemoOtp = String(Math.floor(100000 + Math.random() * 900000));
+      document.getElementById("otpHint").textContent = `ਡੈਮੋ OTP (${authMethod === "email" ? "ਈਮੇਲ" : "SMS"}): ${generatedDemoOtp}`;
+    };
+
+    document.getElementById("authSubmitBtn").onclick = () => {
+      const id = document.getElementById("authId").value.trim();
+      const pass = document.getElementById("authPass").value;
+      const otp = document.getElementById("otpInput").value.trim();
+      const name = document.getElementById("authName").value.trim();
+      const remember = document.getElementById("rememberMe").checked;
+      if (!id) { alert("ਈਮੇਲ ਆਈਡੀ ਜਾਂ ਮੋਬਾਈਲ ਨੰਬਰ ਭਰੋ।"); return; }
+      if (!pass && !otp) { alert("ਪਾਸਵਰਡ ਭਰੋ ਜਾਂ OTP ਰਾਹੀਂ ਵੈਰੀਫਾਈ ਕਰੋ।"); return; }
+      if (otp && otp !== generatedDemoOtp) { alert("ਗਲਤ OTP — ਦੁਬਾਰਾ ਚੈੱਕ ਕਰੋ।"); return; }
+      const accounts = loadJSON(STORAGE.accounts, {});
+      if (authMode === "register") { accounts[id] = { id, name: name || "ਅਧਿਆਪਕ", pass, method: authMethod }; saveJSON(STORAGE.accounts, accounts); }
+      else if (!otp && accounts[id] && accounts[id].pass && accounts[id].pass !== pass) { alert("ਪਾਸਵਰਡ ਗਲਤ ਹੈ।"); return; }
+      const activeUser = accounts[id] || { id, name: name || "ਅਧਿਆਪਕ", method: authMethod };
+      localStorage.setItem(STORAGE.user, JSON.stringify({ id: activeUser.id, name: activeUser.name, method: activeUser.method }));
+      localStorage.setItem(STORAGE.bioEnabled, JSON.stringify({ id: activeUser.id, name: activeUser.name, method: activeUser.method }));
+      if (remember) localStorage.setItem(STORAGE.remembered, JSON.stringify({ id, pass, method: authMethod }));
+      else localStorage.removeItem(STORAGE.remembered);
+      authModal.classList.remove("open");
+      renderUserCard();
+    };
+
+    document.getElementById("bioLoginBtn").onclick = async () => {
+      const saved = loadJSON(STORAGE.bioEnabled, null) || loadJSON(STORAGE.user, null);
+      if (!saved) { alert("ਪਹਿਲੀ ਵਾਰ ਮੋਬਾਈਲ ਜਾਂ ਈਮੇਲ ਨਾਲ ਇੱਕ ਵਾਰ ਲੌਗਇਨ/ਰਜਿਸਟਰ ਕਰੋ।"); return; }
+      localStorage.setItem(STORAGE.user, JSON.stringify(saved));
+      authModal.classList.remove("open");
+      renderUserCard();
+      addMsg("bot", `👆 ਫਿੰਗਰਪ੍ਰਿੰਟ (ਡੈਮੋ) ਨਾਲ <strong>${saved.id}</strong> ਵਜੋਂ ਲੌਗਇਨ ਹੋ ਗਿਆ।`, { noFb: true });
+    };
+    document.getElementById("logoutBtn").onclick = () => { localStorage.removeItem(STORAGE.user); renderUserCard(); };
+
+    // Feedback
+    const fbModal = document.getElementById("fbModal");
+    function openFb(q) {
+      const u = getUser();
+      document.getElementById("fbQuestion").value = q;
+      document.getElementById("fbText").value = "";
+      document.getElementById("fbFile").value = "";
+      document.getElementById("fbModeHint").innerHTML = u
+        ? `🌟 <strong>${u.id}</strong> — ਇਹ <strong>ਪਰਸਨਲਾਈਜ਼ਡ (Priority)</strong> ਵਿੱਚ ਜਾਵੇਗੀ ਅਤੇ ਜਵਾਬ ਤੁਹਾਡੇ ਇਨਬਾਕਸ ਵਿੱਚ ਮਿਲੇਗਾ।`
+        : `👤 ਗੈਸਟ ਮੋਡ — ਇਹ <strong>ਜਨਰਲ ਫੀਡਬੈਕ</strong> ਵਿੱਚ ਜਾਵੇਗੀ।`;
+      fbModal.classList.add("open");
+    }
+    document.getElementById("openNewFb").onclick = () => { if (!isDesktop()) closeSidebar(); openFb(""); };
+    document.getElementById("fbCancel").onclick = () => fbModal.classList.remove("open");
+    document.getElementById("fbSubmit").onclick = () => {
+      const txt = document.getElementById("fbText").value.trim();
+      const q = document.getElementById("fbQuestion").value.trim();
+      const f = document.getElementById("fbFile").files[0];
+      if (!txt && !f) { alert("ਫੀਡਬੈਕ ਲਿਖੋ ਜਾਂ ਫਾਈਲ ਚੁਣੋ।"); return; }
+      const u = getUser();
+      const id = nextId();
+      const list = loadJSON(STORAGE.fb, []);
+      list.unshift({
+        id, bucket: u ? "personalized" : "general",
+        userId: u ? u.id : "", userName: u ? (u.name || "ਅਧਿਆਪਕ") : "ਗੈਸਟ",
+        question: q || "(ਸਿੱਧੀ ਫੀਡਬੈਕ)", feedback: txt || "(ਸਿਰਫ਼ ਫਾਈਲ)",
+        file: f ? f.name : "ਕੋਈ ਨਹੀਂ", status: "Pending_Review", adminReply: "",
+        time: new Date().toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" })
+      });
+      saveJSON(STORAGE.fb, list);
+      fbModal.classList.remove("open");
+      const msg = u
+        ? `ਧੰਨਵਾਦ ਜੀ! ਪਰਸਨਲਾਈਜ਼ਡ ਫੀਡਬੈਕ (<strong>${id}</strong>) ਦਰਜ ਹੋ ਗਈ ਹੈ। ਜਵਾਬ ਤੁਹਾਡੇ <strong>ਇਨਬਾਕਸ</strong> ਵਿੱਚ ਮਿਲੇਗਾ।`
+        : `ਧੰਨਵਾਦ ਜੀ! ਤੁਹਾਡੀ ਫੀਡਬੈਕ (<strong>${id}</strong>) ਦਰਜ ਹੋ ਗਈ ਹੈ।`;
+      addMsg("bot", msg, { noFb: true }); speak(msg);
+    };
+
+    // Inbox & Admin
+    const inboxModal = document.getElementById("inboxModal");
+    document.getElementById("myInboxBtn").onclick = () => {
+      if (!isDesktop()) closeSidebar();
+      const u = getUser();
+      const mine = u ? loadJSON(STORAGE.fb, []).filter(x => x.userId === u.id) : [];
+      document.getElementById("inboxSub").textContent = u ? `${u.id} — ਸਿਰਫ਼ ਤੁਹਾਡੀਆਂ ਫੀਡਬੈਕਾਂ` : "";
+      const body = document.getElementById("inboxBody");
+      body.innerHTML = mine.length ? "" : '<div class="record-card">ਹਜੇ ਤੁਹਾਡੇ ਇਨਬਾਕਸ ਵਿੱਚ ਕੋਈ ਫੀਡਬੈਕ ਨਹੀਂ ਹੈ।</div>';
+      mine.forEach(it => {
+        const cls = it.status === "Approved" ? "approved" : it.status === "Rejected" ? "rejected" : "pending";
+        const d = document.createElement("div"); d.className = "record-card priority";
+        d.innerHTML = `<strong>${it.id}</strong> <span class="badge ${cls}">${it.status}</span><br><strong>ਸਵਾਲ:</strong> ${it.question}<br><strong>ਫੀਡਬੈਕ:</strong> ${it.feedback}${it.adminReply ? `<br><strong>ਐਡਮਿਨ ਜਵਾਬ:</strong> ${it.adminReply}` : `<br><small style="color:var(--muted)">ਕਾਰਵਾਈ ਅਧੀਨ...</small>`}`;
+        body.appendChild(d);
+      });
+      inboxModal.classList.add("open");
+    };
+    document.getElementById("inboxClose").onclick = () => inboxModal.classList.remove("open");
+
+    const adminModal = document.getElementById("adminModal");
+    function renderAdmin() {
+      const list = loadJSON(STORAGE.fb, []);
+      const filtered = list.filter(x => x.bucket === adminTab);
+      document.getElementById("tabPersonal").classList.toggle("active", adminTab === "personalized");
+      document.getElementById("tabGeneral").classList.toggle("active", adminTab === "general");
+      const body = document.getElementById("adminBody");
+      body.innerHTML = filtered.length ? "" : '<div class="record-card">ਇਸ ਭਾਗ ਵਿੱਚ ਹਜੇ ਕੋਈ ਫੀਡਬੈਕ ਨਹੀਂ ਹੈ।</div>';
+      filtered.forEach(it => {
+        const idx = list.findIndex(x => x.id === it.id);
+        const cls = it.status === "Approved" ? "approved" : it.status === "Rejected" ? "rejected" : "pending";
+        const d = document.createElement("div");
+        d.className = "record-card" + (it.bucket === "personalized" ? " priority" : "");
+        d.innerHTML = `<strong>${it.id}</strong> <span class="badge ${cls}">${it.status}</span><br><strong>ਯੂਜ਼ਰ:</strong> ${it.userName}${it.userId ? ` (${it.userId})` : ""}<br><strong>ਸਵਾਲ:</strong> ${it.question}<br><strong>ਫੀਡਬੈਕ:</strong> ${it.feedback}<br><strong>ਫਾਈਲ:</strong> ${it.file}${it.adminReply ? `<br><strong>ਭੇਜਿਆ ਜਵਾਬ:</strong> ${it.adminReply}` : ""}<div style="margin-top:8px;display:flex;gap:8px;"><button class="mini-btn ok" onclick="adminAct(${idx},'Approved')">✅ Approve + Reply</button><button class="mini-btn warn" onclick="adminAct(${idx},'Rejected')">✕ Reject</button></div>`;
+        body.appendChild(d);
+      });
+    }
+    window.adminAct = (idx, status) => {
+      const list = loadJSON(STORAGE.fb, []);
+      list[idx].status = status;
+      list[idx].adminReply = status === "Approved"
+        ? (prompt("ਯੂਜ਼ਰ ਦੇ ਇਨਬਾਕਸ ਲਈ ਛੋਟਾ ਜਵਾਬ ਲਿਖੋ:", "ਤੁਹਾਡੀ ਫੀਡਬੈਕ 'ਤੇ ਕਾਰਵਾਈ ਕਰ ਦਿੱਤੀ ਗਈ ਹੈ। ਧੰਨਵਾਦ!") || "")
+        : (prompt("ਰਿਜੈਕਟ ਦਾ ਕਾਰਨ (ਆਪਸ਼ਨਲ):", "") || "");
+      saveJSON(STORAGE.fb, list); renderAdmin();
+    };
+    document.getElementById("openAdminFb").onclick = () => { if (!isDesktop()) closeSidebar(); renderAdmin(); adminModal.classList.add("open"); };
+    document.getElementById("tabPersonal").onclick = () => { adminTab = "personalized"; renderAdmin(); };
+    document.getElementById("tabGeneral").onclick = () => { adminTab = "general"; renderAdmin(); };
+    document.getElementById("adminClose").onclick = () => adminModal.classList.remove("open");
+
+    // Init
+    setTheme(localStorage.getItem(STORAGE.theme) || "whatsapp");
+    applyFontScale(fontScale);
+    renderUserCard();
+    addMsg("bot", "ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ ਜੀ! ਮੈਂ ਤੁਹਾਡੀ ਕੀ ਸੇਵਾ ਕਰ ਸਕਦਾ ਹਾਂ?", { noFb: true });
+  </script>
+</body>
+</html>

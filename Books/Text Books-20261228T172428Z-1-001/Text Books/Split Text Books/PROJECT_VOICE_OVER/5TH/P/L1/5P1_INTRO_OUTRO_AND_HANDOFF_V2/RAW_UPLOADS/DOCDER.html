@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="pa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=0.5, maximum-scale=3.0, user-scalable=yes">
+<title>ਯੂਨੀਵਰਸਲ PDF ਚੈਪਟਰ ਸਪਲਿਟਰ (Auto-Detect + Decode Drive Upload)</title>
+<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<style>
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  background: #f4f6f9;
+  color: #2c3e50;
+  margin: 0;
+  padding: 12px;
+}
+.main-card {
+  max-width: 880px;
+  margin: 0 auto;
+  background: #ffffff;
+  padding: 20px 15px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+h2 { text-align: center; color: #1b4f72; margin: 0 0 6px 0; font-size: 20px; }
+p.desc { text-align: center; color: #566573; font-size: 13px; margin-bottom: 18px; }
+.drive-box {
+  border: 2px solid #2980b9;
+  background: #ebf5fb;
+  padding: 15px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; }
+@media (max-width: 600px) { .grid-3 { grid-template-columns: 1fr; } }
+select {
+  width: 100%; padding: 9px 10px; border: 1px solid #2980b9; border-radius: 6px;
+  font-size: 14px; font-weight: bold; background: #ffffff; color: #1b4f72;
+}
+.target-info {
+  font-size: 13px; font-weight: bold; color: #154360;
+  margin-bottom: 4px; text-align: center;
+  background: #d6eaf8; padding: 8px 10px; border-radius: 6px;
+}
+.upload-zone {
+  border: 2px dashed #c2410c;
+  background: #fff7ed;
+  padding: 15px 10px;
+  text-align: center;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-bottom: 15px;
+}
+.upload-zone:active { background: #ffedd5; }
+.upload-zone input { display: none; }
+.input-group { margin-bottom: 15px; }
+label { font-weight: bold; font-size: 13px; display: block; margin-bottom: 5px; color: #34495e; }
+textarea {
+  width: 100%; height: 120px; padding: 10px; border: 1px solid #bdc3c7;
+  border-radius: 6px; font-family: monospace; font-size: 12px; resize: vertical;
+}
+.btn-action {
+  width: 100%; background: #2980b9; color: white; font-size: 15px;
+  padding: 12px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; margin-bottom: 15px;
+}
+.btn-action:active { background: #1f618d; }
+#statusBox {
+  display: none; padding: 12px; border-radius: 6px; font-size: 14px;
+  margin-bottom: 15px; text-align: center; font-weight: bold; line-height: 1.5;
+}
+.status-blue { background: #ebf5fb; color: #1b4f72; border-left: 5px solid #2980b9; }
+.status-green { background: #d4efdf; color: #196f3d; border-left: 5px solid #27ae60; }
+.status-red { background: #fadbd8; color: #78281f; border-left: 5px solid #c0392b; }
+#resultArea { display: none; }
+.action-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+@media (max-width: 600px) { .action-row { grid-template-columns: 1fr; } }
+.btn-drive-all {
+  width: 100%; background: #0f766e; color: white; font-size: 15px;
+  padding: 13px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold;
+}
+.btn-drive-all:active { background: #115e59; }
+.btn-drive-all:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn-zip-all {
+  width: 100%; background: #8e44ad; color: white; font-size: 15px;
+  padding: 13px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold;
+}
+.btn-zip-all:active { background: #732d91; }
+.btn-zip-all:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn-add-row {
+  width: 100%; background: #2c3e50; color: white; font-size: 13px;
+  padding: 9px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; margin-bottom: 12px;
+}
+.btn-add-row:active { background: #1a252f; }
+.table-container { width: 100%; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 560px; }
+th, td { border: 1px solid #d5dbdb; padding: 7px 5px; text-align: center; font-size: 13px; }
+th { background: #2c3e50; color: white; }
+tr:nth-child(even) { background: #f8f9f9; }
+.title-input {
+  width: 100%; min-width: 80px; padding: 5px 6px; border: 1px solid #bdc3c7;
+  border-radius: 4px; font-weight: bold; color: #1b4f72; font-size: 13px;
+}
+.page-input { width: 55px; padding: 5px; text-align: center; border: 1px solid #bdc3c7; border-radius: 4px; font-weight: bold; }
+.page-input-readonly { background-color: #eaf2f8; color: #2e4053; border-color: #aed6f1; cursor: not-allowed; }
+.btn-download { background: #27ae60; color: white; border: none; padding: 6px 9px; border-radius: 4px; cursor: pointer; font-weight: bold; margin: 2px; font-size: 12px; }
+.btn-drive-one { background: #0f766e; color: white; border: none; padding: 6px 9px; border-radius: 4px; cursor: pointer; font-weight: bold; margin: 2px; font-size: 12px; }
+.btn-remove { background: #c0392b; color: white; border: none; padding: 6px 8px; border-radius: 4px; cursor: pointer; font-weight: bold; margin: 2px; font-size: 12px; }
+.btn-download:disabled, .btn-drive-one:disabled { opacity: 0.55; cursor: not-allowed; }
+.small-info { text-align: center; font-size: 12px; color: #566573; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="main-card">
+<h2>ਯੂਨੀਵਰਸਲ PDF ਚੈਪਟਰ ਸਪਲਿਟਰ (Direct Decode &amp; Drive Save)</h2>
+<p class="desc">PDF ਜਾਂ JSON ਤੋਂ ਜਮਾਤ, ਵਿਸ਼ਾ ਤੇ ਸਬ-ਫੋਲਡਰ ਆਪਣੇ ਆਪ (Auto-Detect) ਸੈੱਟ ਹੋ ਜਾਂਦਾ ਹੈ</p>
+
+<!-- 1. BOOK TYPE / CLASS / SUBJECT -->
+<div class="drive-box">
+  <div class="grid-3">
+    <div>
+      <label>1. ਕਿਤਾਬ ਦੀ ਕਿਸਮ:</label>
+      <select id="bookTypeSelect" onchange="updateTargetInfo()">
+        <option value="books">📘 ਸਿਲੇਬਸ ਦੀਆਂ ਕਿਤਾਬਾਂ (Text Books)</option>
+        <option value="solved">📗 Solved ਕਿਤਾਬਾਂ (Solved books)</option>
+      </select>
+    </div>
+    <div>
+      <label>2. ਜਮਾਤ ਚੁਣੋ:</label>
+      <select id="classSelect" onchange="updateTargetInfo()">
+        <option value="1ST">ਪਹਿਲੀ (1ST)</option>
+        <option value="2ND">ਦੂਜੀ (2ND)</option>
+        <option value="3RD">ਤੀਜੀ (3RD)</option>
+        <option value="4TH">ਚੌਥੀ (4TH)</option>
+        <option value="5TH">ਪੰਜਵੀਂ (5TH)</option>
+      </select>
+    </div>
+    <div>
+      <label>3. ਵਿਸ਼ਾ ਚੁਣੋ:</label>
+      <select id="subjectSelect" onchange="updateTargetInfo()">
+        <option value="P">ਪੰਜਾਬੀ (P)</option>
+        <option value="E">ਅੰਗਰੇਜ਼ੀ (E)</option>
+        <option value="M">ਗਣਿਤ (M)</option>
+        <option value="EV">ਵਾਤਾਵਰਨ (EV)</option>
+        <option value="H">ਹਿੰਦੀ (H)</option>
+      </select>
+    </div>
+  </div>
+  <div class="target-info" id="targetFolderLabel">
+    📂 ਡੀਕੋਡ ਹੋ ਕੇ ਸੇਵ ਹੋਣ ਵਾਲਾ Drive ਫੋਲਡਰ: <strong>Decode floder / 1ST / P</strong>
+  </div>
+</div>
+
+<!-- 1B. LOCAL PDF INPUT -->
+<div class="upload-zone" onclick="document.getElementById('pdfFileInput').click()">
+  <div style="font-size:24px; margin-bottom:4px;">📂</div>
+  <strong id="uploadLabel">ਇੱਥੇ ਕਲਿੱਕ ਕਰਕੇ ਫ਼ੋਨ/PC ਵਿੱਚੋਂ PDF ਚੁਣੋ</strong>
+  <input type="file" id="pdfFileInput" accept="application/pdf">
+</div>
+
+<!-- 2. JSON -->
+<div class="input-group">
+  <label>2. ਜੈਮਿਨੀ ਵੱਲੋਂ ਦਿੱਤਾ ਗਿਆ JSON ਡਾਟਾ ਇੱਥੇ ਪੇਸਟ ਕਰੋ:</label>
+  <textarea
+    id="chapterInput"
+    placeholder='ਉਦਾਹਰਨ:
+[
+  {"id": 1, "title": "3P1", "start": 12, "end": 14},
+  {"id": 2, "title": "3P2", "start": 15, "end": 18}
+]'
+  ></textarea>
+</div>
+<button class="btn-action" onclick="generateChaptersList()">ਪਾਠਾਂ ਦੀ ਸੂਚੀ ਬਣਾਓ</button>
+
+<!-- STATUS -->
+<div id="statusBox"></div>
+
+<!-- RESULT -->
+<div id="resultArea">
+  <div class="action-row">
+    <button class="btn-drive-all" id="btnDriveAll" onclick="uploadAllToDrive()">
+      🚀 ਸਾਰੇ ਪਾਠ ਡੀਕੋਡ ਕਰਕੇ Drive ਵਿੱਚ ਸੇਵ ਕਰੋ
+    </button>
+    <button class="btn-zip-all" id="btnZip" onclick="downloadAllAsZip()">
+      📦 .ZIP ਡਾਊਨਲੋਡ ਕਰੋ (ਵਿਕਲਪਿਕ)
+    </button>
+  </div>
+  <button class="btn-add-row" onclick="addChapterRow()">➕ ਨਵਾਂ ਪਾਠ ਜੋੜੋ (Add Row)</button>
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:7%;">ਲੜੀ</th>
+          <th style="text-align:left; padding-left:8px; width:20%;">ਪਾਠ ਦਾ ਨਾਂ (Edit)</th>
+          <th style="width:13%;">ਸ਼ੁਰੂ</th>
+          <th style="width:13%;">ਅੰਤ (Auto)</th>
+          <th style="width:32%;">ਕਾਰਵਾਈ</th>
+        </tr>
+      </thead>
+      <tbody id="chapterTableRows"></tbody>
+    </table>
+  </div>
+  <div class="small-info">
+    💡 ਕਿਸੇ ਵੀ ਪਾਠ ਨੂੰ ਸਕਿੱਪ/ਡਿਲੀਟ ਕਰਨ ਲਈ ਉਸ ਦੇ ਨਾਲ ਵਾਲਾ <strong>❌</strong> ਬਟਨ ਦਬਾਓ — ਬਾਕੀ ਪਾਠਾਂ ਦੇ ਪੰਨਾ ਨੰਬਰ ਆਪਣੇ ਆਪ ਠੀਕ ਹੋ ਜਾਣਗੇ।
+  </div>
+</div>
+</div>
+
+<script>
+const UPLOAD_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxqtkYCnoPTor-gx-nwxci4BcHxtW45JarhTgW2SPCYGSuiYrEExS4ttrrx1E61C_CG/exec";
+
+let rawPdfBytes = null, chaptersList = [], originalPdfDocument = null;
+
+function updateTargetInfo() {
+  const type = document.getElementById("bookTypeSelect").value;
+  const cls = document.getElementById("classSelect").value;
+  const sub = document.getElementById("subjectSelect").value;
+  const tag = (type === "solved") ? " (Solved: S_)" : "";
+  document.getElementById("targetFolderLabel").innerHTML =
+    `📂 ਡੀਕੋਡ ਹੋ ਕੇ ਸੇਵ ਹੋਣ ਵਾਲਾ Drive ਫੋਲਡਰ: <strong>Decode floder / ${cls} / ${sub}${tag}</strong>`;
+}
+
+function autoDetectFromCode(text) {
+  if (!text) return;
+  const clean = String(text).trim().toUpperCase();
+  const match = clean.match(/^(S?)([1-5])(EV|P|E|M|H)/);
+  if (!match) return;
+  const isSolved = match[1] === "S";
+  const clsMap = { "1": "1ST", "2": "2ND", "3": "3RD", "4": "4TH", "5": "5TH" };
+  document.getElementById("bookTypeSelect").value = isSolved ? "solved" : "books";
+  document.getElementById("classSelect").value = clsMap[match[2]];
+  document.getElementById("subjectSelect").value = match[3];
+  updateTargetInfo();
+}
+
+function updateStatus(msg, type = "blue") {
+  const sb = document.getElementById("statusBox");
+  sb.className = "status-" + type;
+  sb.innerHTML = msg;
+  sb.style.display = "block";
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+function triggerMobileDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.style.display = "none"; a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 3000);
+}
+
+function uint8ToBase64(bytes) {
+  let binary = "";
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    const chunk = bytes.subarray(i, i + chunkSize);
+    binary += String.fromCharCode.apply(null, chunk);
+  }
+  return btoa(binary);
+}
+
+document.getElementById("pdfFileInput").addEventListener("change", async function(e) {
+  const file = e.target.files;
+  if (!file) return;
+  document.getElementById("uploadLabel").innerText = "ਚੁਣੀ ਗਈ ਫ਼ਾਈਲ: " + file.name;
+  autoDetectFromCode(file.name);
+  try {
+    updateStatus("⏳ PDF ਪੜ੍ਹੀ ਜਾ ਰਹੀ ਹੈ...", "blue");
+    const buffer = await file.arrayBuffer();
+    rawPdfBytes = new Uint8Array(buffer);
+    originalPdfDocument = await PDFLib.PDFDocument.load(rawPdfBytes, { ignoreEncryption: false });
+    const pageCount = originalPdfDocument.getPageCount();
+    updateStatus(`✔ <strong>${escapeHtml(file.name)}</strong> ਲੋਡ ਹੋ ਗਈ! ਕੁੱਲ ਪੰਨੇ: <strong>${pageCount}</strong>`, "green");
+  } catch (err) {
+    rawPdfBytes = null; originalPdfDocument = null;
+    updateStatus("❌ PDF ਪੜ੍ਹਨ ਵਿੱਚ ਸਮੱਸਿਆ: " + escapeHtml(err.message), "red");
+  }
+});
+
+function syncInputsToChaptersList() {
+  chaptersList.forEach((ch, idx) => {
+    const titleEl = document.getElementById(`title_${idx}`);
+    const startEl = document.getElementById(`start_${idx}`);
+    const endEl = document.getElementById(`end_${idx}`);
+    if (titleEl) ch.title = titleEl.value.trim();
+    if (startEl) ch.start = parseInt(startEl.value, 10) || 1;
+    if (endEl) ch.end = parseInt(endEl.value, 10) || 1;
+  });
+}
+
+function autoRecalculateEndPages() {
+  const totalChapters = chaptersList.length;
+  if (totalChapters === 0) return;
+  const totalPages = originalPdfDocument ? originalPdfDocument.getPageCount() : 999;
+  for (let i = 0; i < totalChapters; i++) {
+    const startEl = document.getElementById(`start_${i}`);
+    const endEl = document.getElementById(`end_${i}`);
+    if (!startEl || !endEl) continue;
+    if (i < totalChapters - 1) {
+      const nextStartEl = document.getElementById(`start_${i + 1}`);
+      if (nextStartEl) {
+        const nextStartVal = parseInt(nextStartEl.value, 10);
+        if (!isNaN(nextStartVal)) endEl.value = Math.max(1, nextStartVal - 1);
+      }
+    } else {
+      const startVal = parseInt(startEl.value, 10) || 1;
+      if (!endEl.value || parseInt(endEl.value, 10) < startVal || parseInt(endEl.value, 10) > totalPages) {
+        endEl.value = totalPages;
+      }
+    }
+  }
+}
+
+function renderChaptersTable() {
+  const totalPages = originalPdfDocument ? originalPdfDocument.getPageCount() : 999;
+  const tbody = document.getElementById("chapterTableRows");
+  tbody.innerHTML = "";
+  chaptersList.forEach((ch, idx) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><strong>${idx + 1}</strong></td>
+      <td style="text-align:left; padding-left:6px;">
+        <input type="text" class="title-input" id="title_${idx}" value="${escapeHtml(ch.title || ("Chapter_" + (idx + 1)))}" onchange="syncInputsToChaptersList()">
+      </td>
+      <td><input type="number" class="page-input" id="start_${idx}" value="${Number(ch.start) || 1}" min="1" max="${totalPages}" oninput="autoRecalculateEndPages()"></td>
+      <td><input type="number" class="page-input page-input-readonly" id="end_${idx}" value="${Number(ch.end) || 1}" min="1" max="${totalPages}" readonly></td>
+      <td>
+        <button class="btn-drive-one" id="dbtn_${idx}" onclick="uploadSingleToDrive(${idx})">☁️ Drive</button>
+        <button class="btn-download" id="btn_${idx}" onclick="downloadSingleChapter(${idx})">⬇ PDF</button>
+        <button class="btn-remove" title="ਇਹ ਪਾਠ ਹਟਾਓ (Skip)" onclick="removeChapterRow(${idx})">❌</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+  autoRecalculateEndPages();
+}
+
+function removeChapterRow(idx) {
+  syncInputsToChaptersList();
+  const removedName = chaptersList[idx]?.title || `ਪਾਠ ${idx + 1}`;
+  chaptersList.splice(idx, 1);
+  renderChaptersTable();
+  updateStatus(`🗑️ <strong>${escapeHtml(removedName)}</strong> ਲਿਸਟ ਵਿੱਚੋਂ ਹਟਾ ਦਿੱਤਾ ਗਿਆ ਹੈ। ਬਾਕੀ ਪਾਠਾਂ ਦੇ ਪੰਨੇ ਅੱਪਡੇਟ ਹੋ ਗਏ ਹਨ।`, "blue");
+}
+
+function addChapterRow() {
+  syncInputsToChaptersList();
+  const totalPages = originalPdfDocument ? originalPdfDocument.getPageCount() : 100;
+  const lastEnd = chaptersList.length > 0 ? (Number(chaptersList[chaptersList.length - 1].end) || 1) : 0;
+  const newStart = Math.min(totalPages, lastEnd + 1);
+  const sub = document.getElementById("subjectSelect").value;
+  const clsNum = document.getElementById("classSelect").value.replace(/\D/g, "");
+  const isSolved = document.getElementById("bookTypeSelect").value === "solved";
+  const prefix = (isSolved ? "S" : "") + clsNum + sub;
+  chaptersList.push({
+    id: chaptersList.length + 1,
+    title: prefix + (chaptersList.length + 1),
+    start: newStart,
+    end: totalPages
+  });
+  renderChaptersTable();
+  updateStatus(`➕ ਨਵਾਂ ਪਾਠ ਲਿਸਟ ਦੇ ਅੰਤ ਵਿੱਚ ਜੋੜ ਦਿੱਤਾ ਗਿਆ ਹੈ।`, "blue");
+}
+
+function generateChaptersList() {
+  if (!originalPdfDocument) return alert("ਕਿਰਪਾ ਕਰਕੇ ਪਹਿਲਾਂ 📂 ਬਟਨ ਰਾਹੀਂ PDF ਫ਼ਾਈਲ ਚੁਣੋ!");
+  const text = document.getElementById("chapterInput").value.trim();
+  if (!text) return alert("ਕਿਰਪਾ ਕਰਕੇ ਪਹਿਲਾਂ JSON ਡਾਟਾ ਪੇਸਟ ਕਰੋ!");
+  try { chaptersList = JSON.parse(text); } catch (e) { return alert("JSON ਫਾਰਮੈਟ ਸਹੀ ਨਹੀਂ ਹੈ!"); }
+  if (!Array.isArray(chaptersList) || chaptersList.length === 0) return alert("ਕੋਈ ਪਾਠ ਨਹੀਂ ਮਿਲਿਆ!");
+  if (chaptersList && chaptersList.title) {
+    autoDetectFromCode(chaptersList.title);
+  }
+  renderChaptersTable();
+  document.getElementById("resultArea").style.display = "block";
+  updateStatus(`✔ ਕੁੱਲ <strong>${chaptersList.length}</strong> ਪਾਠ ਤਿਆਰ ਹਨ।`, "green");
+}
+
+async function extractPdfPages(startPage, endPage) {
+  if (!rawPdfBytes) throw new Error("Original PDF ਲੋਡ ਨਹੀਂ ਹੋਈ।");
+  const start = parseInt(startPage, 10), end = parseInt(endPage, 10);
+  const freshSrcDoc = await PDFLib.PDFDocument.load(rawPdfBytes, {
+    ignoreEncryption: true,
+    updateMetadata: false
+  });
+  const totalPages = freshSrcDoc.getPageCount();
+  if (!Number.isInteger(start) || !Number.isInteger(end)) {
+    throw new Error("ਪੰਨਾ ਨੰਬਰ ਸਹੀ ਨਹੀਂ ਹਨ।");
+  }
+  if (start < 1 || end < start || end > totalPages) {
+    throw new Error(`ਪੰਨਾ ਰੇਂਜ ${start}-${end} ਸਹੀ ਨਹੀਂ ਹੈ। PDF ਵਿੱਚ ਕੁੱਲ ${totalPages} ਪੰਨੇ ਹਨ।`);
+  }
+  const newPdf = await PDFLib.PDFDocument.create();
+  const pageIndexes = [];
+  for (let page = start; page <= end; page++) pageIndexes.push(page - 1);
+  const copiedPages = await newPdf.copyPages(freshSrcDoc, pageIndexes);
+  for (const page of copiedPages) {
+    newPdf.addPage(page);
+  }
+  return await newPdf.save({
+    useObjectStreams: true,
+    addDefaultPage: false,
+    objectsPerTick: 50
+  });
+}
+
+async function postPdfToAppsScript(fileName, uint8Bytes) {
+  const bookType = document.getElementById("bookTypeSelect").value;
+  const className = document.getElementById("classSelect").value;
+  const subjectCode = document.getElementById("subjectSelect").value;
+  const payload = {
+    fileName: fileName,
+    base64: uint8ToBase64(uint8Bytes),
+    bookType: bookType,
+    className: className,
+    subjectCode: subjectCode
+  };
+  const res = await fetch(UPLOAD_SCRIPT_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json();
+  if (!data.ok) throw new Error(data.error || "Drive ਅੱਪਲੋਡ ਫੇਲ੍ਹ ਹੋ ਗਿਆ");
+  return data;
+}
+
+async function uploadSingleToDrive(idx) {
+  syncInputsToChaptersList();
+  const start = parseInt(document.getElementById(`start_${idx}`).value, 10);
+  const end = parseInt(document.getElementById(`end_${idx}`).value, 10);
+  const title = chaptersList[idx].title || `Chapter_${idx + 1}`;
+  const safeFileName = title.replace(/[/\\?%*:|"<>]/g, "-") + ".pdf";
+  const dbtn = document.getElementById(`dbtn_${idx}`);
+  try {
+    dbtn.disabled = true; dbtn.innerText = "⏳...";
+    updateStatus(`⏳ <strong>${escapeHtml(safeFileName)}</strong> ਡੀਕੋਡ ਹੋ ਕੇ Google Drive ਵਿੱਚ ਸੇਵ ਹੋ ਰਹੀ ਹੈ...`, "blue");
+    const splitBytes = await extractPdfPages(start, end);
+    const sizeMB = (splitBytes.byteLength / (1024 * 1024)).toFixed(2);
+    const result = await postPdfToAppsScript(safeFileName, splitBytes);
+    dbtn.innerText = "✅ ਸੇਵ";
+    updateStatus(`✔ <strong>${escapeHtml(result.fileName)}</strong> (${sizeMB} MB) ਡੀਕੋਡ ਹੋ ਕੇ Drive ਫੋਲਡਰ (<strong>${escapeHtml(result.folderName)}</strong>) ਵਿੱਚ ਸੇਵ ਹੋ ਗਈ!`, "green");
+  } catch (err) {
+    dbtn.disabled = false; dbtn.innerText = "☁️ Drive";
+    updateStatus(`❌ Drive ਗ਼ਲਤੀ (${escapeHtml(safeFileName)}): ${escapeHtml(err.message)}`, "red");
+  }
+}
+
+async function uploadAllToDrive() {
+  syncInputsToChaptersList();
+  const btnAll = document.getElementById("btnDriveAll");
+  const className = document.getElementById("classSelect").value;
+  const subjectCode = document.getElementById("subjectSelect").value;
+  btnAll.disabled = true;
+  let successCount = 0;
+  let failCount = 0;
+  try {
+    for (let i = 0; i < chaptersList.length; i++) {
+      const start = parseInt(document.getElementById(`start_${i}`).value, 10);
+      const end = parseInt(document.getElementById(`end_${i}`).value, 10);
+      const title = chaptersList[i].title || `Chapter_${i + 1}`;
+      const safeFileName = title.replace(/[/\\?%*:|"<>]/g, "-") + ".pdf";
+      const dbtn = document.getElementById(`dbtn_${i}`);
+      try {
+        if (dbtn) { dbtn.disabled = true; dbtn.innerText = "⏳..."; }
+        updateStatus(`⏳ ${i + 1}/${chaptersList.length} — <strong>${escapeHtml(safeFileName)}</strong> ਡੀਕੋਡ ਹੋ ਕੇ Drive ਵਿੱਚ ਸੇਵ ਹੋ ਰਹੀ ਹੈ...`, "blue");
+        const splitBytes = await extractPdfPages(start, end);
+        await postPdfToAppsScript(safeFileName, splitBytes);
+        if (dbtn) dbtn.innerText = "✅ ਸੇਵ";
+        successCount++;
+      } catch (err) {
+        failCount++;
+        if (dbtn) { dbtn.disabled = false; dbtn.innerText = "❌ ਮੁੜ"; }
+        console.error(safeFileName, err);
+      }
+    }
+    if (failCount === 0) {
+      updateStatus(`🎉 ਵਧੀਆ ਜੀ! ਸਾਰੇ <strong>${successCount}</strong> ਪਾਠ ਡੀਕੋਡ ਹੋ ਕੇ <strong>Decode floder / ${className} / ${subjectCode}</strong> ਵਿੱਚ ਸੇਵ ਹੋ ਗਏ!`, "green");
+    } else {
+      updateStatus(`⚠️ <strong>${successCount}</strong> ਪਾਠ ਸੇਵ ਹੋ ਗਏ, ਪਰ <strong>${failCount}</strong> ਫੇਲ੍ਹ ਹੋ ਗਏ। ਫੇਲ੍ਹ ਹੋਏ ਪਾਠਾਂ ਦੇ <strong>❌ ਮੁੜ</strong> ਬਟਨ 'ਤੇ ਕਲਿੱਕ ਕਰੋ।`, "red");
+    }
+  } finally {
+    btnAll.disabled = false;
+  }
+}
+
+async function downloadSingleChapter(idx) {
+  syncInputsToChaptersList();
+  const start = parseInt(document.getElementById(`start_${idx}`).value, 10);
+  const end = parseInt(document.getElementById(`end_${idx}`).value, 10);
+  const title = chaptersList[idx].title || `Chapter_${idx + 1}`;
+  const safeTitle = title.replace(/[/\\?%*:|"<>]/g, "-");
+  const btn = document.getElementById(`btn_${idx}`);
+  try {
+    btn.innerText = "⏳..."; btn.disabled = true;
+    updateStatus(`⏳ <strong>${escapeHtml(title)}</strong> ਦੀ PDF ਬਣ ਰਹੀ ਹੈ...`, "blue");
+    const splitBytes = await extractPdfPages(start, end);
+    triggerMobileDownload(new Blob([splitBytes], { type: "application/pdf" }), `${safeTitle}.pdf`);
+    const sizeMB = (splitBytes.byteLength / (1024 * 1024)).toFixed(2);
+    updateStatus(`✔ <strong>${escapeHtml(title)}</strong> ਡਾਊਨਲੋਡ ਹੋ ਗਈ। (ਆਕਾਰ: ${sizeMB} MB)`, "green");
+  } catch (err) {
+    updateStatus(`❌ ਗ਼ਲਤੀ: ${escapeHtml(err.message)}`, "red");
+  } finally {
+    btn.innerText = "⬇ PDF"; btn.disabled = false;
+  }
+}
+
+class NativeZipBuilder {
+  constructor() { this.files = []; }
+  addFile(name, uint8Data) { this.files.push({ name, data: uint8Data }); }
+  static getCrc(buf) {
+    let t = NativeZipBuilder._t;
+    if (!t) {
+      t = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        t[i] = c >>> 0;
+      }
+      NativeZipBuilder._t = t;
+    }
+    let crc = 0 ^ (-1);
+    for (let i = 0; i < buf.length; i++) crc = (crc >>> 8) ^ t[(crc ^ buf[i]) & 0xFF];
+    return (crc ^ (-1)) >>> 0;
+  }
+  buildBlob() {
+    const enc = new TextEncoder();
+    let entries = [], offset = 0, parts = [];
+    for (const f of this.files) {
+      const nameBytes = enc.encode(f.name), crc = NativeZipBuilder.getCrc(f.data), size = f.data.length;
+      const hdr = new Uint8Array(30 + nameBytes.length), dv = new DataView(hdr.buffer);
+      dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true); dv.setUint16(6, 0x0800, true);
+      dv.setUint32(14, crc, true); dv.setUint32(18, size, true); dv.setUint32(22, size, true); dv.setUint16(26, nameBytes.length, true);
+      hdr.set(nameBytes, 30); parts.push(hdr); parts.push(f.data);
+      entries.push({ nameBytes, crc, size, offset }); offset += hdr.length + f.data.length;
+    }
+    const cdOffset = offset; let cdSize = 0;
+    for (const e of entries) {
+      const cd = new Uint8Array(46 + e.nameBytes.length), dv = new DataView(cd.buffer);
+      dv.setUint32(0, 0x02014b50, true); dv.setUint16(4, 20, true); dv.setUint16(6, 20, true); dv.setUint16(8, 0x0800, true);
+      dv.setUint32(16, e.crc, true); dv.setUint32(20, e.size, true); dv.setUint32(24, e.size, true); dv.setUint16(28, e.nameBytes.length, true); dv.setUint32(42, e.offset, true);
+      cd.set(e.nameBytes, 46); parts.push(cd); cdSize += cd.length;
+    }
+    const eocd = new Uint8Array(22), dvE = new DataView(eocd.buffer);
+    dvE.setUint32(0, 0x06054b50, true); dvE.setUint16(8, entries.length, true); dvE.setUint16(10, entries.length, true);
+    dvE.setUint32(12, cdSize, true); dvE.setUint32(16, cdOffset, true); parts.push(eocd);
+    return new Blob(parts, { type: "application/zip" });
+  }
+}
+
+async function downloadAllAsZip() {
+  syncInputsToChaptersList();
+  const btnZip = document.getElementById("btnZip");
+  try {
+    btnZip.disabled = true; btnZip.innerText = "⏳ ZIP ਬਣ ਰਹੀ...";
+    updateStatus("⏳ ਸਾਰੇ ਪਾਠਾਂ ਦੀਆਂ PDF ਬਣਾਈਆਂ ਜਾ ਰਹੀਆਂ ਹਨ...", "blue");
+    const zip = new NativeZipBuilder();
+    for (let i = 0; i < chaptersList.length; i++) {
+      const start = parseInt(document.getElementById(`start_${i}`).value, 10);
+      const end = parseInt(document.getElementById(`end_${i}`).value, 10);
+      const title = chaptersList[i].title || `Chapter_${i + 1}`;
+      const safeTitle = title.replace(/[/\\?%*:|"<>]/g, "-");
+      updateStatus(`⏳ ${i + 1}/${chaptersList.length} — <strong>${escapeHtml(title)}</strong>`, "blue");
+      zip.addFile(`${safeTitle}.pdf`, await extractPdfPages(start, end));
+    }
+    const zipBlob = zip.buildBlob();
+    triggerMobileDownload(zipBlob, "All_Chapters.zip");
+    updateStatus(`✔ ਸਾਰੇ ਪਾਠਾਂ ਦੀ ZIP ਤਿਆਰ ਹੈ।`, "green");
+  } catch (err) {
+    updateStatus(`❌ ZIP ਗ਼ਲਤੀ: ${escapeHtml(err.message)}`, "red");
+  } finally {
+    btnZip.disabled = false; btnZip.innerText = "📦 .ZIP ਡਾਊਨਲੋਡ ਕਰੋ (ਵਿਕਲਪਿਕ)";
+  }
+}
+
+updateTargetInfo();
+</script>
+</body>
+</html>

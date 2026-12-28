@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="pa">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UDISE+ Detailed Sub-Proforma - GPS Jawadi</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+  <style>
+    :root {
+      --primary: #0f172a;
+      --blue: #1e3a8a;
+      --accent: #2563eb;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--primary);
+      padding-bottom: 40px;
+    }
+    .panel {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .panel h1 { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+    .panel p { font-size: 12px; opacity: 0.9; margin-bottom: 10px; }
+    .box {
+      background: rgba(255,255,255,0.14);
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+    .box-title { font-size: 12px; font-weight: 700; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: none;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0f172a;
+      background: #fff;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #fff;
+      color: #0f172a;
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip input { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .btn {
+      border: none;
+      border-radius: 7px;
+      padding: 8px 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-white { background: #fff; color: var(--blue); }
+    .btn-excel { background: #16a34a; color: #fff; }
+    .btn-print { background: #0ea5e9; color: #fff; }
+    .wrap { max-width: 1100px; margin: 14px auto; padding: 0 10px; }
+    .card {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 16px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .card-header { text-align: center; border-bottom: 2px solid var(--blue); padding-bottom: 6px; margin-bottom: 10px; }
+    .card-header h2 { font-size: 16px; color: var(--blue); }
+    .card-header small { font-size: 11.5px; color: #475569; font-weight: 600; }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border: 1px solid var(--border); padding: 7px 6px; vertical-align: middle; word-wrap: break-word; }
+    th { background: var(--blue); color: #fff; font-size: 12px; text-align: center; }
+    td.center { text-align: center; }
+    td.bold { font-weight: 700; }
+    tr.sub-head td { background: #e2e8f0; font-weight: 700; color: #0f172a; }
+    tr.total-row td { background: #fef3c7; font-weight: 700; }
+    .sig-row { display: flex; justify-content: space-between; margin-top: 24px; font-size: 12.5px; font-weight: 600; color: #334155; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .panel { display: none !important; }
+      .wrap { max-width: 100%; margin: 0; padding: 0; }
+      .card { box-shadow: none; border: none; page-break-after: always; padding: 4px; }
+      .card:last-child { page-break-after: auto; }
+      .table-scroll { overflow: visible !important; }
+      th, td { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-size: 11.5px; padding: 5px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <h1>📋 UDISE+ Detailed Proforma Studio (ਵਿਸਤ੍ਰਿਤ ਸਬ-ਕਾਲਮ)</h1>
+    <p>GPS JAWADI (UDISE: 03090509001) | ਇਕੱਠੇ ਕੀਤੇ ਪੁਆਇੰਟਾਂ ਦਾ ਪੂਰਾ ਬ੍ਰੇਕਅੱਪ (Grants, Infra, Toilets, Water, Digital)</p>
+    <div class="box">
+      <div class="box-title"><span>1️⃣ ਡਿਟੇਲਡ ਸੈਕਸ਼ਨ ਚੁਣੋ:</span></div>
+      <select id="secSelect" onchange="render()">
+        <option value="ALL">ਸਾਰੇ ਡਿਟੇਲਡ ਸੈਕਸ਼ਨ (All Detailed Tables)</option>
+        <option value="1C_Grants">1C. Grants & Expenditure (ਗ੍ਰਾਂਟਾਂ ਦਾ ਪੂਰਾ ਵੇਰਵਾ: 1.59 – 1.62)</option>
+        <option value="1A_Details">1A. Profile Details (Inspections, Books/TLM/Uniforms: 1.45, 1.56)</option>
+        <option value="2_Classrooms">2.3 – 2.6 Classrooms, Electricity & Other Rooms</option>
+        <option value="2_Toilets_Water">2.7 – 2.9 Toilets, Handwash & Drinking Water</option>
+        <option value="2_Lib_Digital">2.11 & 2.24 Library & Digital Equipment Details</option>
+      </select>
+    </div>
+    <div class="toolbar">
+      <button class="btn btn-white" id="orientBtn" onclick="toggleOrient()">📄 Landscape</button>
+      <button class="btn btn-excel" onclick="exportStyledXLSX()">📥 Styled Excel (.xlsx)</button>
+      <button class="btn btn-print" onclick="window.print()">🖨️ Print / Save PDF</button>
+    </div>
+  </div>
+
+  <div class="wrap" id="content"></div>
+
+  <script>
+    const TABLES = [
+      {
+        id: "1C_Grants",
+        title: "1C. Grants & Expenditure (ਗ੍ਰਾਂਟਾਂ ਦਾ ਪੂਰਾ ਬ੍ਰੇਕਅੱਪ — 1.59 ਤੋਂ 1.62)",
+        headers: ["Point No.", "ਗ੍ਰਾਂਟ / ਮੱਦ ਦਾ ਨਾਮ (Grant Head)", "2025-26/PDF ਕੁੱਲ ਸੰਦਰਭ", "ਪ੍ਰਾਪਤੀ / Receipt (₹)", "ਖ਼ਰਚਾ / Exp. (₹)", "ਬਾਕੀ / Balance (₹)", "ਰਿਮਾਰਕਸ / Remarks"],
+        rows: [
+          ["1.59 (a)", "Composite School Grant (ਕੰਪੋਜ਼ਿਟ ਸਕੂਲ ਗ੍ਰਾਂਟ)", "ਕੁੱਲ 1.59 ਵਿੱਚ ਸ਼ਾਮਲ", "", "", "", ""],
+          ["1.59 (b)", "Library Grant (ਲਾਇਬ੍ਰੇਰੀ ਗ੍ਰਾਂਟ)", "ਕੁੱਲ 1.59 ਵਿੱਚ ਸ਼ਾਮਲ", "", "", "", ""],
+          ["1.59 (c)", "Grant for Major Repair (ਵੱਡੀ ਮੁਰੰਮਤ)", "ਕੁੱਲ 1.59 ਵਿੱਚ ਸ਼ਾਮਲ", "", "", "", ""],
+          ["1.59 (d)", "Grant for Sports & Physical Education (ਖੇਡ ਗ੍ਰਾਂਟ)", "ਕੁੱਲ 1.59 ਵਿੱਚ ਸ਼ਾਮਲ", "", "", "", ""],
+          ["1.59 (e)", "Grant for Media & Community Mobilization", "ਕੁੱਲ 1.59 ਵਿੱਚ ਸ਼ਾਮਲ", "", "", "", ""],
+          ["1.59 (f)", "Grant for Training of SMC/SDMC", "ਕੁੱਲ 1.59 ਵਿੱਚ ਸ਼ਾਮਲ", "", "", "", ""],
+          ["1.59 (g)", "Grant for Support at Preschool Level (Balvatika)", "ਕੁੱਲ 1.59 ਵਿੱਚ ਸ਼ਾਮਲ", "", "", "", ""],
+          ["1.59 (Total)", "ਕੁੱਲ ਸਮੱਗਰ ਸਿੱਖਿਆ ਗ੍ਰਾਂਟ (Total Receipt & Exp.)", "Receipt: ₹1,28,150 | Exp: ₹1,22,535", "1,28,150", "1,22,535", "5,615", "ਅਸਲ ਬ੍ਰੇਕਅੱਪ ਉੱਪਰ ਭਰੋ"],
+          ["1.60 (a)", "Financial Assistance from NGO", "2-No", "0", "0", "0", ""],
+          ["1.60 (b)", "Financial Assistance from PSU", "2-No", "0", "0", "0", ""],
+          ["1.60 (c)", "Financial Assistance from Community", "2-No", "0", "0", "0", ""],
+          ["1.61 (a)", "ICT Stock Register Maintained?", "1-Yes", "—", "—", "—", "Maintained"],
+          ["1.61 (b)", "Sports Equipment Register Maintained?", "1-Yes", "—", "—", "—", "Maintained"],
+          ["1.61 (c)", "Library Books Register Maintained?", "1-Yes", "—", "—", "—", "Maintained"],
+          ["1.62 (a)", "Annual Expenditure: Maintenance (ਮੁਰੰਮਤ)", "0", "—", "0", "—", ""],
+          ["1.62 (b)", "Annual Expenditure: Salary / Honorarium", "0", "—", "0", "—", ""],
+          ["1.62 (c)", "Annual Expenditure: Construction (ਉਸਾਰੀ)", "0", "—", "0", "—", ""]
+        ]
+      },
+      {
+        id: "1A_Details",
+        title: "1A. Profile Details (ਵਿਜ਼ਿਟਾਂ 1.45 ਅਤੇ ਮੁਫ਼ਤ ਸਮੱਗਰੀ 1.56)",
+        headers: ["Point No.", "ਵੇਰਵਾ (Parameter)", "ਮੌਜੂਦਾ PDF ਡਾਟਾ", "ਨਵਾਂ / ਅਪਡੇਟਡ ਡਾਟਾ", "ਮਹੀਨਾ / ਤਾਰੀਖ", "ਰਿਮਾਰਕਸ"],
+        rows: [
+          ["1.45 (a)", "Academic Inspections (ਅਕਾਦਮਿਕ ਨਿਰੀਖਣ)", "0", "", "—", ""],
+          ["1.45 (b)", "Visits by CRC Coordinator", "0", "", "—", ""],
+          ["1.45 (c)", "Visits by Block Level Officer (BEO/BNO)", "0", "", "—", ""],
+          ["1.45 (d)", "Visits by District / State Officer", "0", "", "—", ""],
+          ["1.56 (a)", "Free Textbooks (ਮੁਫ਼ਤ ਕਿਤਾਬਾਂ — Grades 1–5)", "1-Yes", "", "03-MAR", ""],
+          ["1.56 (b)", "Free Uniforms (ਮੁਫ਼ਤ ਵਰਦੀਆਂ)", "1-Yes", "", "03-MAR", ""],
+          ["1.56 (c)", "TLM (Teaching Learning Material) Received?", "1-Yes", "", "", ""],
+          ["1.56 (d)", "Play Material / Sports Equipment Received?", "1-Yes", "", "", ""]
+        ]
+      },
+      {
+        id: "2_Classrooms",
+        title: "2.3 – 2.6 Classrooms, Electricity & Rooms (ਵਿਸਤ੍ਰਿਤ ਵੇਰਵਾ)",
+        headers: ["Point No.", "ਸ਼੍ਰੇਣੀ / ਕਮਰੇ ਦੀ ਕਿਸਮ", "ਕੁੱਲ ਗਿਣਤੀ (Total)", "ਵਧੀਆ ਹਾਲਤ (Good)", "ਮਾਮੂਲੀ ਮੁਰੰਮਤ (Minor)", "ਵੱਡੀ ਮੁਰੰਮਤ (Major)", "ਅਪਡੇਟਡ ਸਟੇਟਸ"],
+        rows: [
+          ["2.3 (a)", "Pre-Primary Classrooms (ਪ੍ਰੀ-ਪ੍ਰਾਇਮਰੀ ਕਮਰੇ)", "2", "2", "0", "0", ""],
+          ["2.3 (b)", "Primary Classrooms (ਪ੍ਰਾਇਮਰੀ ਕਮਰੇ — 1 to 5)", "12", "12", "0", "0", ""],
+          ["2.3 (Total)", "ਕੁੱਲ ਕਲਾਸਰੂਮ (Total Classrooms)", "14", "14", "0", "0", ""],
+          ["2.5 (a)", "Electricity Connection (ਬਿਜਲੀ ਕੁਨੈਕਸ਼ਨ)", "1-Yes", "—", "—", "—", "Functional"],
+          ["2.5 (b)", "Ceiling Fans (ਪੱਖਿਆਂ ਦੀ ਗਿਣਤੀ)", "14", "", "", "", ""],
+          ["2.5 (c)", "AC / Heater / Cooler", "0", "", "", "", ""],
+          ["2.5 (d)", "Solar Panel (ਸੋਲਰ ਪੈਨਲ)", "1-Yes", "—", "—", "—", ""],
+          ["2.6 (a)", "Head Teacher / Principal Room (HM Room)", "1-Yes", "", "", "", ""],
+          ["2.6 (b)", "Computer / ICT Lab Room", "1", "", "", "", ""]
+        ]
+      },
+      {
+        id: "2_Toilets_Water",
+        title: "2.7 – 2.9 Toilets, Urinals, Handwash & Drinking Water",
+        headers: ["Point No.", "ਸਹੂਲਤ (Facility)", "ਮੁੱਲ / ਕੁੱਲ (Total)", "ਚਾਲੂ ਹਾਲਤ (Functional)", "ਪਾਣੀ / ਹੱਥ ਧੋਣ ਦੀ ਸਹੂਲਤ", "ਨਵਾਂ ਅਪਡੇਟ"],
+        rows: [
+          ["2.7 (a)", "Boys Toilets (ਮੁੰਡਿਆਂ ਦੇ ਟਾਇਲਟ)", "2", "", "1-Yes", ""],
+          ["2.7 (b)", "Girls Toilets (ਕੁੜੀਆਂ ਦੇ ਟਾਇਲਟ)", "2", "", "1-Yes", ""],
+          ["2.7 (c)", "CWSN Friendly Toilets (Boys / Girls)", "", "", "", "ਭਰੋ"],
+          ["2.7 (d)", "Boys Urinals (ਮੁੰਡਿਆਂ ਦੇ ਯੂਰੀਨਲ)", "2", "", "—", ""],
+          ["2.7 (e)", "Girls Urinals (ਕੁੜੀਆਂ ਦੇ ਯੂਰੀਨਲ)", "", "", "—", "ਭਰੋ"],
+          ["2.8", "Handwash Points with Soap (Before/After MDM)", "6", "", "1-Yes", ""],
+          ["2.9 (a)", "Borewell / Handpump / Tap Water", "1-Yes", "", "—", ""],
+          ["2.9 (b)", "Overhead Tank / Storage", "1-Yes", "", "—", ""],
+          ["2.9 (c)", "RO / Water Purifier", "1-Yes", "", "—", ""],
+          ["2.9 (d)", "Water Lab Testing Done?", "1-Yes", "—", "—", ""]
+        ]
+      },
+      {
+        id: "2_Lib_Digital",
+        title: "2.11 & 2.24 Library & Digital Equipment Details",
+        headers: ["Point No.", "ਉਪਕਰਨ / ਕਿਤਾਬਾਂ ਦੀ ਕਿਸਮ", "ਕੁੱਲ ਗਿਣਤੀ (Total)", "ਚਾਲੂ (Functional)", "ਖ਼ਰਾਬ (Non-Functional)", "ਅਪਡੇਟਡ / ਨੋਟ"],
+        rows: [
+          ["2.11 (a)", "Library Books (ਲਾਇਬ੍ਰੇਰੀ ਕਿਤਾਬਾਂ)", "562", "562", "—", ""],
+          ["2.11 (b)", "Book Bank Books (ਬੁੱਕ ਬੈਂਕ)", "42", "42", "—", ""],
+          ["2.11 (c)", "Reading Corner Books (ਰੀਡਿੰਗ ਕਾਰਨਰ)", "562", "562", "—", ""],
+          ["2.11 (d)", "Books Issued/Read by Students", "125", "—", "—", ""],
+          ["2.24 (a)", "Desktop Computers (ਡੈਸਕਟਾਪ ਕੰਪਿਊਟਰ)", "20", "18 (Ped.)", "", ""],
+          ["2.24 (b)", "Laptops / Notebooks", "0", "0", "0", ""],
+          ["2.24 (c)", "Tablets", "0", "0", "0", ""],
+          ["2.24 (d)", "Projectors (ਪ੍ਰੋਜੈਕਟਰ)", "2", "", "", ""],
+          ["2.24 (e)", "Smart Classrooms / Smart TVs", "2", "", "", ""],
+          ["2.24 (f)", "Printers / Scanners / Webcams", "", "", "", "ਭਰੋ"]
+        ]
+      }
+    ];
+
+    let isLandscape = true;
+    const styleEl = document.createElement('style');
+    document.head.appendChild(styleEl);
+    function updateOrient() {
+      styleEl.innerHTML = `@page { size: A4 ${isLandscape ? 'landscape' : 'portrait'}; margin: 10mm; }`;
+      document.getElementById('orientBtn').innerText = `📄 ${isLandscape ? 'Landscape' : 'Portrait'}`;
+    }
+    function toggleOrient() { isLandscape = !isLandscape; updateOrient(); }
+    updateOrient();
+
+    function getVisibleTables() {
+      const sel = document.getElementById('secSelect').value;
+      return sel === 'ALL' ? TABLES : TABLES.filter(t => t.id === sel);
+    }
+
+    function render() {
+      const wrap = document.getElementById('content');
+      const list = getVisibleTables();
+      wrap.innerHTML = list.map(t => `
+        <div class="card">
+          <div class="card-header">
+            <h2>GPS JAWADI (UDISE: 03090509001) — ${t.title}</h2>
+            <small>Academic Year: 2026-27 (Detailed Sub-Column Proforma)</small>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>${t.headers.map(h => `<th>${h}</th>`).join('')}</tr>
+              </thead>
+              <tbody>
+                ${t.rows.map(r => {
+                  const isTotal = r[0].includes('Total');
+                  return `<tr class="${isTotal ? 'total-row' : ''}">
+                    ${r.map((cell, ci) => `<td class="${ci === 0 ? 'center bold' : ''}">${cell}</td>`).join('')}
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="sig-row">
+            <span>Verified By: Head Teacher / In-Charge</span>
+            <span>Signature & Stamp: ___________________</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function exportStyledXLSX() {
+      if (typeof XLSX === 'undefined') { alert('ਇੰਟਰਨੈੱਟ ਚੈੱਕ ਕਰੋ।'); return; }
+      const wb = XLSX.utils.book_new();
+      const borderAll = {
+        top: { style: "thin", color: { rgb: "64748B" } },
+        bottom: { style: "thin", color: { rgb: "64748B" } },
+        left: { style: "thin", color: { rgb: "64748B" } },
+        right: { style: "thin", color: { rgb: "64748B" } }
+      };
+
+      getVisibleTables().forEach(t => {
+        const aoa = [];
+        aoa.push([{
+          v: `GPS JAWADI (UDISE: 03090509001) — ${t.title}`,
+          t: "s",
+          s: {
+            font: { name: "Arial", sz: 12, bold: true, color: { rgb: "FFFFFF" } },
+            fill: { fgColor: { rgb: "0F172A" } },
+            alignment: { horizontal: "center", vertical: "center" },
+            border: borderAll
+          }
+        }]);
+        aoa.push(t.headers.map(h => ({
+          v: h,
+          t: "s",
+          s: {
+            font: { name: "Arial", sz: 10.5, bold: true, color: { rgb: "FFFFFF" } },
+            fill: { fgColor: { rgb: "1E3A8A" } },
+            alignment: { horizontal: "center", vertical: "center", wrapText: true },
+            border: borderAll
+          }
+        })));
+        t.rows.forEach(r => {
+          const isTotal = r[0].includes('Total');
+          aoa.push(r.map((cell, ci) => ({
+            v: cell,
+            t: "s",
+            s: {
+              font: { name: "Arial", sz: 10, bold: (ci === 0 || isTotal), color: { rgb: "0F172A" } },
+              fill: { fgColor: { rgb: isTotal ? "FEF3C7" : "FFFFFF" } },
+              alignment: { horizontal: ci === 0 ? "center" : "left", vertical: "center", wrapText: true },
+              border: borderAll
+            }
+          })));
+        });
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: t.headers.length - 1 } }];
+        ws['!cols'] = t.headers.map((_, i) => ({ wch: i === 1 ? 38 : (i === 0 ? 14 : 20) }));
+        XLSX.utils.book_append_sheet(wb, ws, t.id.substring(0, 30));
+      });
+
+      XLSX.writeFile(wb, `UDISE_Detailed_SubProforma_GPS_Jawadi.xlsx`);
+    }
+
+    render();
+  </script>
+</body>
+</html>

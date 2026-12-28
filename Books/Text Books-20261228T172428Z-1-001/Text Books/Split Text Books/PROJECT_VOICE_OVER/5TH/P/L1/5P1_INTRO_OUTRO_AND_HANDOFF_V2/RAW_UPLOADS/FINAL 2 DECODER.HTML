@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="pa">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f9; color: #222; max-width: 960px; margin: 20px auto; padding: 0 14px; }
+    .card { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    h2 { margin-top: 0; color: #1b4f72; text-align: center; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    @media (max-width: 600px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+    label { font-weight: bold; font-size: 13px; display: block; margin-bottom: 4px; }
+    select, input[type="number"], input[type="file"] {
+      width: 100%; padding: 9px; border: 1px solid #2980b9; border-radius: 6px; font-weight: bold; box-sizing: border-box; background: #fff;
+    }
+    .code-badge {
+      background: #d6eaf8; color: #154360; padding: 10px; border-radius: 8px;
+      text-align: center; font-weight: bold; font-size: 15px; margin-bottom: 14px;
+    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 600px) { .btn-row { grid-template-columns: 1fr; } }
+    button { padding: 12px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; color: #fff; background: #1a73e8; font-size: 14px; }
+    button.teal { background: #0f766e; }
+    button.orange { background: #c2410c; width: 100%; }
+    button.green { background: #188038; width: 100%; font-size: 15px; margin-bottom: 10px; }
+    button:disabled { background: #999; cursor: not-allowed; }
+    .upload-box { background: #fff7ed; border: 2px dashed #c2410c; padding: 14px; border-radius: 8px; margin-top: 16px; }
+    .upload-box h4 { margin: 0 0 10px 0; color: #9a3412; }
+    .options-row { display: flex; flex-wrap: wrap; gap: 16px; background: #f8f9fa; padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 13px; font-weight: bold; }
+    .status-box { background: #ebf5fb; border-left: 5px solid #2980b9; padding: 12px; border-radius: 6px; margin-bottom: 14px; font-size: 14px; display: none; }
+    .progress-wrap { background: #e0e0e0; border-radius: 8px; height: 22px; overflow: hidden; margin-bottom: 14px; display: none; }
+    .progress-bar { background: #188038; height: 100%; width: 0%; color: #fff; font-size: 12px; font-weight: bold; text-align: center; line-height: 22px; transition: width 0.3s; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border-bottom: 1px solid #eee; padding: 10px; text-align: left; font-size: 14px; }
+    th { background: #2c3e50; color: #fff; }
+    .ok { color: #188038; font-weight: bold; }
+    .skip { color: #0f766e; font-weight: bold; }
+    .err { color: #d93025; font-weight: bold; }
+    .run { color: #e37400; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>PSEB ਸਪਲਿਟ-ਪਾਠ ਆਟੋ ਡੀਕੋਡਰ (100MB+ Ready)</h2>
+
+    <div class="grid-3">
+      <div>
+        <label>1. ਜਮਾਤ ਚੁਣੋ:</label>
+        <select id="classSelect" onchange="updateCodePreview()">
+          <option value="1ST">ਪਹਿਲੀ (1ST)</option>
+          <option value="2ND">ਦੂਜੀ (2ND)</option>
+          <option value="3RD">ਤੀਜੀ (3RD)</option>
+          <option value="4TH">ਚੌਥੀ (4TH)</option>
+          <option value="5TH" selected>ਪੰਜਵੀਂ (5TH)</option>
+        </select>
+      </div>
+      <div>
+        <label>2. ਵਿਸ਼ਾ ਚੁਣੋ:</label>
+        <select id="subjectSelect" onchange="updateCodePreview()">
+          <option value="P" selected>ਪੰਜਾਬੀ (P)</option>
+          <option value="E">ਅੰਗਰੇਜ਼ੀ (E)</option>
+          <option value="M">ਗਣਿਤ (M)</option>
+          <option value="EV">ਵਾਤਾਵਰਨ (EV)</option>
+          <option value="H">ਹਿੰਦੀ (H)</option>
+        </select>
+      </div>
+      <div>
+        <label>3. ਪਾਠ ਨੰਬਰ:</label>
+        <input type="number" id="lessonNoInput" value="1" min="1" max="50" oninput="updateCodePreview()">
+      </div>
+    </div>
+
+    <div class="code-badge" id="codePreview">
+      🎯 ਆਟੋ ਕੋਡ: <strong>5P1</strong> | Solved (ਵਿਕਲਪਿਕ): <strong>S5P1</strong> | ਸੇਵ ਫੋਲਡਰ: <strong>Decode floder / 5TH / P</strong>
+    </div>
+
+    <div class="options-row">
+      <label><input type="checkbox" id="skipSavedChk" checked> ਪਹਿਲਾਂ ਸੇਵ ਹੋਏ ਪਾਠ ਛੱਡੋ (API ਬਚਾਓ)</label>
+      <label><input type="checkbox" id="saveDocChk"> Google Doc ਵੀ ਨਾਲ ਸੇਵ ਕਰੋ (ਮੁੱਖ ਫ਼ਾਈਲ .txt ਰਹੇਗੀ)</label>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="teal" id="btnSingle" onclick="decodeSingleCode()">⚡ ਸਿਰਫ਼ ਇਹ ਪਾਠ (5P1) ਡੀਕੋਡ ਕਰੋ</button>
+      <button type="button" id="btnScanAll" onclick="scanAllSplitChapters()">🔍 ਇਸ ਵਿਸ਼ੇ ਦੇ ਸਾਰੇ ਸਪਲਿਟ ਪਾਠ ਲੱਭੋ</button>
+    </div>
+
+    <div id="statusBox" class="status-box"></div>
+
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-bar" id="progressBar">0%</div>
+    </div>
+
+    <button type="button" id="decodeAllBtn" class="green" style="display:none;" onclick="decodeAllScanned()">
+      🚀 ਲਿਸਟ ਵਾਲੇ ਸਾਰੇ ਸਪਲਿਟ ਪਾਠ ਡੀਕੋਡ ਕਰੋ (6 ਸਕਿੰਟ ਵਕਫ਼ੇ ਨਾਲ)
+    </button>
+
+    <table id="chapterTable" style="display:none;">
+      <thead>
+        <tr>
+          <th>ਕੋਡ</th>
+          <th>Drive PDF ਫ਼ਾਈਲਾਂ</th>
+          <th>ਸਥਿਤੀ</th>
+          <th>ਕਾਰਵਾਈ / ਲਿੰਕ</th>
+        </tr>
+      </thead>
+      <tbody id="chapterBody"></tbody>
+    </table>
+
+    <div class="upload-box">
+      <h4>📤 ਖੁਦ PDF ਅੱਪਲੋਡ ਕਰੋ (100MB+ ਫ਼ਾਈਲਾਂ ਲਈ 8MB ਸੁਰੱਖਿਅਤ ਬੈਚ ਅੱਪਲੋਡ)</h4>
+      <div class="grid-2">
+        <div>
+          <label>ਪਾਠ ਦੀ PDF (ਲਾਜ਼ਮੀ):</label>
+          <input type="file" id="mainPdfFile" accept="application/pdf">
+        </div>
+        <div>
+          <label>Solved ਪਾਠ PDF (ਵਿਕਲਪਿਕ):</label>
+          <input type="file" id="solvedPdfFile" accept="application/pdf">
+        </div>
+      </div>
+      <button type="button" class="orange" id="btnManualUpload" onclick="decodeManualUpload()">📤 ਅੱਪਲੋਡ ਕੀਤੀ ਪਾਠ PDF ਡੀਕੋਡ ਕਰੋ</button>
+    </div>
+  </div>
+
+  <script>
+    let scannedChapters = [];
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function getCurrentCode() {
+      const cls = document.getElementById("classSelect").value;
+      const sub = document.getElementById("subjectSelect").value;
+      const num = document.getElementById("lessonNoInput").value || "1";
+      const clsNum = cls.replace(/\D/g, "");
+      return { cls, sub, num, code: clsNum + sub + num };
+    }
+
+    function updateCodePreview() {
+      const info = getCurrentCode();
+      document.getElementById("codePreview").innerHTML =
+        `🎯 ਆਟੋ ਕੋਡ: <strong>${info.code}</strong> | Solved (ਵਿਕਲਪਿਕ): <strong>S${info.code}</strong> | ਸੇਵ ਫੋਲਡਰ: <strong>Decode floder / ${info.cls} / ${info.sub}</strong>`;
+      document.getElementById("btnSingle").innerText = `⚡ ਸਿਰਫ਼ ਇਹ ਪਾਠ (${info.code}) ਡੀਕੋਡ ਕਰੋ`;
+    }
+
+    function showStatus(msg) {
+      const box = document.getElementById("statusBox");
+      box.style.display = "block";
+      box.innerHTML = msg;
+    }
+
+    function runGas(fnName, ...args) {
+      return new Promise((resolve, reject) => {
+        google.script.run
+          .withSuccessHandler(resolve)
+          .withFailureHandler(reject)[fnName](...args);
+      });
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(",")[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function streamBrowserFileToGemini(file, labelPrefix) {
+      const BROWSER_CHUNK = 2 * 1024 * 1024; // 2 MiB (4 ਟੁਕੜੇ = 8 MiB Gemini ਗੁਣਾਂਕ)
+      const totalChunks = Math.ceil(file.size / BROWSER_CHUNK);
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
+      const uploadId = "up_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+
+      showStatus(`⏳ ${labelPrefix} (${sizeMB} MB) ਲਈ ਸਟ੍ਰੀਮ ਸ਼ੁਰੂ ਹੋ ਰਿਹਾ ਹੈ...`);
+      const uploadUrl = await runGas("startGeminiResumableUpload", file.name, file.size);
+
+      let batchStart = 0;
+      let geminiOffset = 0;
+      let finalFileObj = null;
+
+      for (let i = 0; i < totalChunks; i++) {
+        const start = i * BROWSER_CHUNK;
+        const end = Math.min(start + BROWSER_CHUNK, file.size);
+        const isLast = (i === totalChunks - 1);
+        const b64 = await blobToBase64(file.slice(start, end));
+
+        const pct = Math.round(((i + 1) / totalChunks) * 100);
+        showStatus(`⏳ ${labelPrefix} (${sizeMB} MB) ਅੱਪਲੋਡ ਹੋ ਰਹੀ ਹੈ: <strong>${pct}%</strong> (ਟੁਕੜਾ ${i + 1}/${totalChunks})...`);
+        await runGas("saveTempChunk", uploadId, i, b64);
+
+        const countInBatch = (i - batchStart) + 1;
+        if (countInBatch === 4 || isLast) {
+          showStatus(`⏳ ${labelPrefix} ਦਾ 8MB ਬੈਚ Gemini ਨੂੰ ਭੇਜਿਆ ਜਾ ਰਿਹਾ ਹੈ (${pct}%)...`);
+          const flushRes = await runGas("flushTempBatchToGemini", uploadId, batchStart, i, uploadUrl, geminiOffset, isLast);
+          geminiOffset += flushRes.bytesSent;
+          batchStart = i + 1;
+          if (isLast) finalFileObj = flushRes.file;
+        }
+      }
+      return finalFileObj;
+    }
+
+    async function decodeManualUpload() {
+      const mainInput = document.getElementById("mainPdfFile");
+      const solvedInput = document.getElementById("solvedPdfFile");
+      if (!mainInput.files || mainInput.files.length === 0) {
+        return alert("ਕਿਰਪਾ ਕਰਕੇ ਪਹਿਲਾਂ ਪਾਠ ਦੀ PDF ਫ਼ਾਈਲ ਚੁਣੋ।");
+      }
+
+      const btn = document.getElementById("btnManualUpload");
+      btn.disabled = true;
+      const info = getCurrentCode();
+
+      try {
+        const mainFileObj = await streamBrowserFileToGemini(mainInput.files[0], "ਮੁੱਖ PDF");
+        let solvedFileObj = null;
+        if (solvedInput.files && solvedInput.files.length > 0) {
+          solvedFileObj = await streamBrowserFileToGemini(solvedInput.files[0], "Solved PDF");
+        }
+
+        showStatus(`🤖 <strong>${info.code}</strong> ਨੂੰ Gemini AI ਪੜ੍ਹ ਕੇ ਡੀਕੋਡ ਕਰ ਰਿਹਾ ਹੈ (1–2 ਮਿੰਟ ਲੱਗ ਸਕਦੇ ਹਨ)...`);
+        const res = await runGas("decodeManualByGeminiFiles", {
+          className: info.cls,
+          subjectCode: info.sub,
+          lessonNo: info.num,
+          mainFileObj: mainFileObj,
+          solvedFileObj: solvedFileObj,
+          alsoSaveDoc: document.getElementById("saveDocChk").checked
+        });
+
+        let links = `<a href="${res.txtUrl}" target="_blank">TXT ਦੇਖੋ</a>`;
+        if (res.docUrl) links += ` | <a href="${res.docUrl}" target="_blank">Doc ਦੇਖੋ</a>`;
+        showStatus(`✅ <strong>${res.fileName}</strong> ਸਫਲਤਾਪੂਰਵਕ ਸੇਵ ਹੋ ਗਈ! (${links})`);
+      } catch (err) {
+        showStatus(`❌ ਗ਼ਲਤੀ: ${err.message || err}`);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function decodeSingleCode() {
+      const info = getCurrentCode();
+      const btn = document.getElementById("btnSingle");
+      btn.disabled = true;
+      showStatus(`⏳ Drive ਵਿੱਚੋਂ <strong>${info.code}</strong> ਲੱਭ ਕੇ ਡੀਕੋਡ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ...`);
+
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          if (res.skipped) {
+            showStatus(`⏭️ <strong>${res.fileName}</strong> ਪਹਿਲਾਂ ਹੀ ਸੇਵ ਹੈ! <a href="${res.txtUrl}" target="_blank">TXT ਦੇਖੋ</a>`);
+          } else {
+            let links = `<a href="${res.txtUrl}" target="_blank">TXT ਦੇਖੋ</a>`;
+            if (res.docUrl) links += ` | <a href="${res.docUrl}" target="_blank">Doc ਦੇਖੋ</a>`;
+            showStatus(`✅ <strong>${res.fileName}</strong> ਸਫਲਤਾਪੂਰਵਕ ਸੇਵ ਹੋ ਗਈ! (${links})`);
+          }
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          showStatus(`❌ ਗ਼ਲਤੀ: ${err.message}`);
+        })
+        .decodeSingleByCode({
+          className: info.cls,
+          subjectCode: info.sub,
+          lessonNo: info.num,
+          skipIfSaved: document.getElementById("skipSavedChk").checked,
+          alsoSaveDoc: document.getElementById("saveDocChk").checked
+        });
+    }
+
+    function scanAllSplitChapters() {
+      const info = getCurrentCode();
+      const btn = document.getElementById("btnScanAll");
+      btn.disabled = true;
+      showStatus(`⏳ Drive ਵਿੱਚ <strong>${info.cls} / ${info.sub}</strong> ਦੇ ਸਾਰੇ ਸਪਲਿਟ ਪਾਠ ਲੱਭੇ ਜਾ ਰਹੇ ਹਨ...`);
+
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          scannedChapters = res.chapters;
+          showStatus(`✔ ਕੁੱਲ <strong>${scannedChapters.length}</strong> ਸਪਲਿਟ ਪਾਠ Drive ਵਿੱਚੋਂ ਮਿਲ ਗਏ!`);
+
+          document.getElementById("decodeAllBtn").style.display = "block";
+          document.getElementById("chapterTable").style.display = "table";
+          const tbody = document.getElementById("chapterBody");
+          tbody.innerHTML = "";
+
+          scannedChapters.forEach((ch, idx) => {
+            const filesInfo = `📘 ${ch.mainFileName}` + (ch.solvedFileName ? `<br>📗 ${ch.solvedFileName}` : `<br><small>(Solved ਨਹੀਂ — AI ਹੱਲ ਕਰੇਗਾ)</small>`);
+            const stText = ch.alreadySaved ? "⏭️ ਪਹਿਲਾਂ ਸੇਵ ਹੈ" : "Pending";
+            const stClass = ch.alreadySaved ? "skip" : "";
+            const actHtml = ch.alreadySaved
+              ? `<a href="${ch.savedUrl}" target="_blank">TXT ਦੇਖੋ</a> | <button onclick="decodeRow(${idx}, true)">ਮੁੜ ਡੀਕੋਡ</button>`
+              : `<button onclick="decodeRow(${idx}, false)">Decode</button>`;
+
+            tbody.innerHTML += `
+              <tr>
+                <td><strong>${ch.code}</strong></td>
+                <td>${filesInfo}</td>
+                <td id="st-${idx}" class="${stClass}">${stText}</td>
+                <td id="act-${idx}">${actHtml}</td>
+              </tr>`;
+          });
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          showStatus(`❌ ਗ਼ਲਤੀ: ${err.message}`);
+        })
+        .scanSplitChaptersInDrive(info.cls, info.sub);
+    }
+
+    function runRowApi(idx, force) {
+      return new Promise((resolve, reject) => {
+        const ch = scannedChapters[idx];
+        const info = getCurrentCode();
+        google.script.run
+          .withSuccessHandler(res => resolve(res))
+          .withFailureHandler(err => reject(err))
+          .decodeSingleByCode({
+            className: info.cls,
+            subjectCode: info.sub,
+            lessonNo: ch.lessonNo,
+            mainFileId: ch.mainFileId,
+            solvedFileId: ch.solvedFileId,
+            skipIfSaved: force ? false : document.getElementById("skipSavedChk").checked,
+            alsoSaveDoc: document.getElementById("saveDocChk").checked
+          });
+      });
+    }
+
+    async function decodeRow(idx, force = false) {
+      const st = document.getElementById(`st-${idx}`);
+      st.className = "run";
+      st.innerText = "⏳ ਡੀਕੋਡ ਹੋ ਰਿਹਾ ਹੈ...";
+
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          const res = await runRowApi(idx, force);
+          if (res.skipped) {
+            st.className = "skip";
+            st.innerText = "⏭️ Skipped";
+          } else {
+            st.className = "ok";
+            st.innerText = "✅ ਸੇਵ (.txt)";
+          }
+          let links = `<a href="${res.txtUrl}" target="_blank">TXT</a>`;
+          if (res.docUrl) links += ` | <a href="${res.docUrl}" target="_blank">Doc</a>`;
+          document.getElementById(`act-${idx}`).innerHTML = links;
+          return res.skipped ? "skipped" : "done";
+        } catch (err) {
+          if (attempt === 1) {
+            st.innerText = "⏳ ਮੁੜ ਕੋਸ਼ਿਸ਼ (8s)...";
+            await sleep(8000);
+          } else {
+            st.className = "err";
+            st.innerText = "❌ " + err.message;
+            return "error";
+          }
+        }
+      }
+    }
+
+    async function decodeAllScanned() {
+      const btn = document.getElementById("decodeAllBtn");
+      const pWrap = document.getElementById("progressWrap");
+      const pBar = document.getElementById("progressBar");
+      btn.disabled = true;
+      pWrap.style.display = "block";
+
+      const total = scannedChapters.length;
+      for (let i = 0; i < total; i++) {
+        const result = await decodeRow(i, false);
+        const pct = Math.round(((i + 1) / total) * 100);
+        pBar.style.width = pct + "%";
+        pBar.innerText = `${i + 1} / ${total} (${pct}%)`;
+        if (result === "done" && i < total - 1) await sleep(6000);
+      }
+
+      btn.disabled = false;
+      alert("ਸਾਰੇ ਸਪਲਿਟ ਪਾਠ ਡੀਕੋਡ ਹੋ ਕੇ Decode floder ਵਿੱਚ ਸੇਵ ਹੋ ਗਏ ਹਨ!");
+    }
+
+    updateCodePreview();
+  </script>
+</body>
+</html>
