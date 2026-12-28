@@ -27,13 +27,15 @@ service-account*.json
 *.pem
 *.key
 
-# Large media files
+# Large media files (keep audio/video assets inside Books/)
 *.mp4
+!Books/**/*.mp4
 *.mkv
 *.mov
 *.webm
 *.wav
 *.mp3
+!Books/**/*.mp3
 *.m4a
 *.flac
 
